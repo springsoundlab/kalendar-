@@ -1681,25 +1681,26 @@ function anHtmlS(desk){
 function anHtml(desk){
   if(SOUND)return anHtmlS(desk);
   const hr=e=>(e.end-e.start)/60,rt=e=>(e.price!=null&&e.price!==''&&hr(e)>0)?(+e.price||0)/hr(e):(hr(e)>0?(basePrice()||0)/hr(e):0);
+  const sm=e=>e.pay==='sub'?0:hr(e)*rt(e),SB=(S.subs||[]).filter(x=>x.date&&+x.price>0),subIn=f=>SB.filter(f).reduce((a,x)=>a+(+x.price||0),0),nmS=x=>(allStu().find(a=>a[0]===x.k)||[x.k,x.k])[1];
   const Y=an.y,M=an.m,mk=Y+'-'+pad(M+1);
   const inP=e=>an.per==='all'||(an.per==='y'?e.date.startsWith(Y+'-'):e.date.startsWith(mk));
   const L=S.ev.filter(inP);
   const sum=(a,f)=>a.reduce((t,e)=>t+f(e),0),H=n=>(+n.toFixed(1)).toLocaleString('ru-RU')+' ч';
-  const hrs=sum(L,hr),inc=sum(L,e=>hr(e)*rt(e)),cnt=sum(L,evN);
+  const hrs=sum(L,hr),inc=sum(L,e=>sm(e))+subIn(inP),cnt=sum(L,evN);
   const mPd=new Date(Y,M-1,1),mkk=Y+'-'+pad(M+1),pkk=mPd.getFullYear()+'-'+pad(mPd.getMonth()+1),kC=an.per==='y'?Y+'-':mkk,kP=an.per==='y'?(Y-1)+'-':pkk,incT=an.per==='m'?'Доход за '+MN[M].toLowerCase():an.per==='y'?'Доход за '+Y+' год':'Доход за всё время',incV=an.per==='y'?'к прошлому году':'к прошлому месяцу',kIn=x=>an.per==='all'||x.date.startsWith(kC),kPv=x=>an.per!=='all'&&x.date.startsWith(kP);
-  const incM=sum(S.ev.filter(kIn),e=>hr(e)*rt(e)),incP=sum(S.ev.filter(kPv),e=>hr(e)*rt(e));
+  const incM=sum(S.ev.filter(kIn),e=>sm(e))+subIn(kIn),incP=sum(S.ev.filter(kPv),e=>sm(e))+subIn(kPv);
   const kpi=(t,v)=>`<div class="card" style="margin:0"><small style="color:var(--tx2)">${t}</small><div class="big">${v}</div></div>`;
   const bars=(v,lb,fm)=>{const mx=Math.max(...v,0)||1;return `<div class="bars">${v.map((x,k)=>`<div class="bc" title="${fm(x)}"><i style="height:${x/mx*100}%;${x?'':'opacity:.25'}"></i><small>${lb[k]}</small></div>`).join('')}</div>`};
   let chart='',ct='';
   if(an.per==='m'){const n=new Date(Y,M+1,0).getDate(),v=Array(n).fill(0);L.forEach(e=>{v[+e.date.slice(8,10)-1]+=hr(e)});chart=bars(v,v.map((_,k)=>(k+1)%5===1?k+1:''),H);ct='Часы по дням'}
-  else if(an.per==='y'){const v=Array(12).fill(0);L.forEach(e=>{v[+e.date.slice(5,7)-1]+=hr(e)*rt(e)});chart=bars(v,['Я','Ф','М','А','М','И','И','А','С','О','Н','Д'],rub);ct='Доход по месяцам'}
-  else{const ys=[...new Set(S.ev.map(e=>e.date.slice(0,4)))].sort(),v=ys.map(y=>sum(S.ev.filter(e=>e.date.startsWith(y)),e=>hr(e)*rt(e)));chart=ys.length?bars(v,ys.map(y=>y.slice(2)),rub):'';ct='Доход по годам'}
-  const byT=`<div style="margin:0 0 10px">${anStruct((()=>{const R=[];L.forEach(e=>{const m=hr(e)*rt(e),its=((e.it&&e.it.length)||String(e.service||'').trim())?legIt(e):[{n:T[e.type].n,p:m}],g=sum(its,i=>+i.p||0),f=g>0?m/g:1;its.forEach(i=>R.push({n:i.n,m:(+i.p||0)*f}))});return R})(),inc||1)}</div>`;
-  const pm={};L.forEach(e=>{const n=(e.person||'').trim();if(!n||e.hh)return;(pm[n]=pm[n]||{c:0,h:0,m:0});pm[n].c+=evN(e);pm[n].h+=hr(e);pm[n].m+=hr(e)*rt(e)});
-  const all=S.ev,aInc=sum(all,e=>hr(e)*rt(e)),aH=sum(all,hr);
+  else if(an.per==='y'){const v=Array(12).fill(0);L.forEach(e=>{v[+e.date.slice(5,7)-1]+=sm(e)});SB.filter(inP).forEach(x=>{v[+x.date.slice(5,7)-1]+=+x.price||0});chart=bars(v,['Я','Ф','М','А','М','И','И','А','С','О','Н','Д'],rub);ct='Доход по месяцам'}
+  else{const ys=[...new Set(S.ev.map(e=>e.date.slice(0,4)))].sort(),v=ys.map(y=>sum(S.ev.filter(e=>e.date.startsWith(y)),e=>sm(e))+subIn(x=>x.date.startsWith(y)));chart=ys.length?bars(v,ys.map(y=>y.slice(2)),rub):'';ct='Доход по годам'}
+  const byT=`<div style="margin:0 0 10px">${anStruct((()=>{const R=[];L.forEach(e=>{const m=sm(e),its=((e.it&&e.it.length)||String(e.service||'').trim())?legIt(e):[{n:T[e.type].n,p:m}],g=sum(its,i=>+i.p||0),f=g>0?m/g:1;its.forEach(i=>R.push({n:i.n,m:(+i.p||0)*f}))});SB.filter(inP).forEach(x=>R.push({n:'Абонемент × '+x.total,m:+x.price||0}));return R})(),inc||1)}</div>`;
+  const pm={};L.forEach(e=>{const n=(e.person||'').trim();if(!n||e.hh)return;(pm[n]=pm[n]||{c:0,h:0,m:0});pm[n].c+=evN(e);pm[n].h+=hr(e);pm[n].m+=sm(e)});
+  const all=S.ev,aInc=sum(all,e=>sm(e))+subIn(()=>true),aH=sum(all,hr);
   const ttl=an.per==='m'?MN[M]+' '+Y:an.per==='y'?String(Y):'Всё время';
   if(desk){
-    const mon=a=>sum(a,e=>hr(e)*rt(e)),RM=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+    const mon=a=>sum(a,e=>sm(e)),RM=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
     const pk=an.per==='m'?(()=>{const d=new Date(Y,M-1,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)})():an.per==='y'?(Y-1)+'-':null;
     const P=pk?S.ev.filter(e=>e.date.startsWith(pk)):null,vs=an.per==='m'?'к прошлому месяцу':'к прошлому году';
     const dl=(c,p)=>{if(!P)return '<span class="adt">за весь период</span>';if(!p)return '<span class="adt">нет данных для сравнения</span>';const x=Math.round((c-p)/p*100),up=x>=0;return `<span class="adt ${up?'up':'dn'}">${up?'↑':'↓'} ${Math.abs(x)}%</span><span class="adt">${vs}</span>`};
@@ -1707,9 +1708,9 @@ function anHtml(desk){
     const kp=(t,v,d)=>`<div class="adcd"><div class="adkl">${t}</div><div class="adkv">${v}</div><div class="adtr">${d}</div></div>`;
     /* график */
     let bk=[];
-    if(an.per==='m'){const n=new Date(Y,M+1,0).getDate();bk=[...Array(n)].map((_,k)=>({l:String(k+1),t:new Date(Y,M,k+1).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),m:0,c:0}));L.forEach(e=>{const b=bk[+e.date.slice(8,10)-1];if(b){b.m+=hr(e)*rt(e);b.c++}})}
-    else if(an.per==='y'){bk=RM.map((l,k)=>({l,t:MN[k]+' '+Y,m:0,c:0}));L.forEach(e=>{const b=bk[+e.date.slice(5,7)-1];if(b){b.m+=hr(e)*rt(e);b.c++}})}
-    else{bk=[...new Set(S.ev.map(e=>e.date.slice(0,4)))].sort().map(y=>{const a=S.ev.filter(e=>e.date.startsWith(y));return{l:y,t:y+' год',m:mon(a),c:a.length}})}
+    if(an.per==='m'){const n=new Date(Y,M+1,0).getDate();bk=[...Array(n)].map((_,k)=>({l:String(k+1),t:new Date(Y,M,k+1).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),m:0,c:0}));L.forEach(e=>{const b=bk[+e.date.slice(8,10)-1];if(b){b.m+=sm(e);b.c++}});SB.filter(inP).forEach(x=>{const b=bk[+x.date.slice(8,10)-1];if(b)b.m+=+x.price||0})}
+    else if(an.per==='y'){bk=RM.map((l,k)=>({l,t:MN[k]+' '+Y,m:0,c:0}));L.forEach(e=>{const b=bk[+e.date.slice(5,7)-1];if(b){b.m+=sm(e);b.c++}});SB.filter(inP).forEach(x=>{const b=bk[+x.date.slice(5,7)-1];if(b)b.m+=+x.price||0})}
+    else{bk=[...new Set(S.ev.map(e=>e.date.slice(0,4)))].sort().map(y=>{const a=S.ev.filter(e=>e.date.startsWith(y));return{l:y,t:y+' год',m:mon(a)+subIn(x=>x.date.startsWith(y)),c:a.length}})}
     const mx=Math.max(...bk.map(b=>b.m),0),nice=x=>{if(x<=0)return 4000;const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p},top=nice(mx);
     const ax=v=>v>=1000?(+(v/1000).toFixed(1)).toLocaleString('ru-RU')+' тыс':String(Math.round(v));
     const grid=[0,1,2,3,4].map(i=>`<div class="adl" style="bottom:${i*25}%"><span>${ax(top*i/4)}</span></div>`).join('');
@@ -1718,7 +1719,7 @@ function anHtml(desk){
     const chart=`<div class="adcd"><div class="adhd"><div><h4>Динамика дохода</h4><span class="sub">${ct}</span></div><div style="text-align:right"><div class="adkl">Максимум</div><b>${rub(mx)}</b></div></div><div class="adc"><div class="adp">${grid}<div class="adb">${bars}</div>${mx?'':'<div class="ade">Нет данных за выбранный период</div>'}</div></div></div>`;
     /* структура */
     const ty=['lesson','rec'].map(t=>{const a=L.filter(e=>e.type===t);return{t,n:sum(a,evN),m:mon(a),h:sum(a,hr)}}),tot=inc||1;
-    const struct=anStruct((()=>{const R=[];L.forEach(e=>{const m=hr(e)*rt(e),its=((e.it&&e.it.length)||String(e.service||'').trim())?legIt(e):[{n:T[e.type].n,p:m}],g=sum(its,i=>+i.p||0),f=g>0?m/g:1;its.forEach(i=>R.push({n:i.n,m:(+i.p||0)*f}))});return R})(),tot,'desk');
+    const struct=anStruct((()=>{const R=[];L.forEach(e=>{const m=sm(e),its=((e.it&&e.it.length)||String(e.service||'').trim())?legIt(e):[{n:T[e.type].n,p:m}],g=sum(its,i=>+i.p||0),f=g>0?m/g:1;its.forEach(i=>R.push({n:i.n,m:(+i.p||0)*f}))});SB.filter(inP).forEach(x=>R.push({n:'Абонемент × '+x.total,m:+x.price||0}));return R})(),tot,'desk');
     /* дни недели */
     const wd=Array(7).fill(0);L.forEach(e=>wd[(pd(e.date).getDay()+6)%7]++);const wm=Math.max(...wd,1);
     const week=`<div class="adcd"><h4>Загрузка по дням недели</h4><span class="sub">количество занятий</span><div class="adw">${wd.map((v,i)=>`<div class="${v===wm&&v?'mx':''}" title="${v}"><i style="height:${v/wm*100}%;${v?'':'opacity:.25'}"></i><small>${DN[i]}</small></div>`).join('')}</div></div>`;
@@ -1734,8 +1735,8 @@ function anHtml(desk){
     const ini=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),AC=['var(--les)','var(--rec)','#2fb344','var(--ac)'];
     const attn=idle.length?`<b>${esc(idle[0].n)}</b> не занимается ${idle[0].d} дн.${idle.length>1?` И ещё ${idle.length-1} ученик${idle.length-1===1?'':'ов'} давно не приходили.`:''}`:'Все ученики занимаются регулярно.';
     const extra=`<div class="bhd"><h4>Требуют внимания</h4>${idle.length?`<span class="btg y">${idle.length}</span>`:''}</div><div class="bscr">${idle.length?idle.map((o,i)=>`<div class="brw" ${tp(o.n,['Статус: '+(o.d>=30?'риск ухода':'давно не было занятий'),'Последнее занятие: '+fd(o.date)+' ('+o.d+' дн. назад)','Всего занятий: '+o.c,o.d>=30?'Что сделать: срочно связаться с учеником, узнать причину паузы и предложить удобное время.':'Что сделать: написать ученику и предложить время на этой неделе.'])}><span><i class="bav" style="background:${AC[i%4]}">${esc(ini(o.n))}</i>${esc(o.n)} · нет занятий ${o.d} дн.</span><span class="btg ${o.d>=30?'r':'y'}">${o.d>=30?'риск ухода':'давно не было'}</span></div>`).join(''):'<div class="bem2">Все ученики занимаются регулярно</div>'}</div>`;
-    return anBento({adn,bk,ct,L,wi:L.map(e=>({date:e.date,m:hr(e)*rt(e)})),curk:L.filter(e=>String(e.person||'').trim()&&!e.hh).map(e=>({k:key(e.person),date:e.date})),allk:S.ev.filter(e=>String(e.person||'').trim()&&!e.hh).map(e=>({k:key(e.person),date:e.date})),struct,allc,
-      incN:incM,wiAll:S.ev.map(e=>({date:e.date,m:hr(e)*rt(e)})),rep:L.map(e=>[e.date,String(e.person||''),String(e.service||'').trim()||T[e.type].n,+hr(e).toFixed(2),Math.round(hr(e)*rt(e))]),vocal:1,sub:'Преподаватель по вокалу',disc:{n:L.filter(e=>e.dc>0&&e.dc<100).length,sum:L.reduce((a,e)=>e.dc>0&&e.dc<100?a+Math.max(0,Math.round((+e.price||0)/(1-e.dc/100))-(+e.price||0)):a,0)},actT:'Активных учеников',costT:'Стоимость часа',cost:[['Средний доход за час',rub(hrs?inc/hrs:0)],['Основная ставка',basePrice()?rub(basePrice()):'не задана'],['Средний чек',rub(avg)]],hero:{t:incT,v:rub(incM),d:hdl},cnt:{t:'Занятий',v:cnt,d:dl(cnt,pc)},hrs:{t:'Часов',v:H(hrs),d:dl(hrs,ph)},
+    return anBento({adn,bk,ct,L,wi:L.map(e=>({date:e.date,m:sm(e)})).concat(SB.filter(inP).map(x=>({date:x.date,m:+x.price||0}))),curk:L.filter(e=>String(e.person||'').trim()&&!e.hh).map(e=>({k:key(e.person),date:e.date})),allk:S.ev.filter(e=>String(e.person||'').trim()&&!e.hh).map(e=>({k:key(e.person),date:e.date})),struct,allc,
+      incN:incM,wiAll:S.ev.map(e=>({date:e.date,m:sm(e)})).concat(SB.map(x=>({date:x.date,m:+x.price||0}))),rep:L.map(e=>[e.date,String(e.person||''),String(e.service||'').trim()||T[e.type].n,+hr(e).toFixed(2),Math.round(sm(e))]).concat(SB.filter(inP).map(x=>[x.date,nmS(x),'Абонемент × '+x.total,0,Math.round(+x.price||0)])),vocal:1,sub:'Преподаватель по вокалу',disc:{n:L.filter(e=>e.dc>0&&e.dc<100).length+(S.subs||[]).filter(x=>x.date&&inP(x)&&x.disc>0).length,sum:(S.subs||[]).filter(x=>x.date&&inP(x)).reduce((a,x)=>a+(+x.disc>0?+x.disc:0),0)+L.reduce((a,e)=>e.dc>0&&e.dc<100?a+Math.max(0,Math.round((+e.price||0)/(1-e.dc/100))-(+e.price||0)):a,0)},actT:'Активных учеников',costT:'Стоимость часа',cost:[['Средний доход за час',rub(hrs?inc/hrs:0)],['Основная ставка',basePrice()?rub(basePrice()):'не задана'],['Средний чек',rub(avg)]],hero:{t:incT,v:rub(incM),d:hdl},cnt:{t:'Занятий',v:cnt,d:dl(cnt,pc)},hrs:{t:'Часов',v:H(hrs),d:dl(hrs,ph)},
       dp:incP?Math.round((incM-incP)/incP*100):null,vs:incV,attn,extra,heatT:'Загрузка расписания',cliT:'Ученики',cliR:'постоянные',cliN:'постоянных',
       note:rateNote()});
   }
