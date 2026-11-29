@@ -524,6 +524,8 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown{padding-right:1
 #main .mc:nth-last-child(-n+7){border-bottom:0}
 }
 @media (max-width:899px){#main:has(>.wh),#main:has(>.mh){margin:-6px 0 0}}
+/* мобильные: шапка окон (крестик/назад/меню + название) не уезжает при прокрутке */
+@media (max-width:899px){.shd{position:sticky;top:0;z-index:5;background:var(--bg);flex:none}.shd h3{margin-bottom:0!important}.sheet .grab{z-index:6}}
 /* подсветка при наведении мыши (компьютер): кнопки шапки календаря и выпадающие списки */
 @media (hover:hover) and (pointer:fine){
 .top .ib{cursor:pointer;transition:background .15s}
@@ -1927,7 +1929,22 @@ function settings(){
 }
 
 let tallNext=false,fullNext=false,stuNext=false;
+const HDSEL='.mbtn,.xbtn,.hbtn,.gbtn,.detbtn,h3';
+function hdFix(c){
+  if(!c||!matchMedia('(max-width:899px)').matches)return;
+  const pg=c.id!=='sheetBody'&&c.id!=='pplSheet',sc=c.id==='sheetBody'?$('#sheet'):c;
+  if(!sc||!sc.offsetHeight)return;
+  let w,kids=[],hb=0;
+  if(pg){w=c.querySelector(':scope>.svh');if(!w||w.classList.contains('shd'))return}
+  else{if(c.querySelector(':scope>.shd'))return;kids=[...c.children].filter(e=>e.matches(HDSEL));if(!kids.length)return;const h0=kids.find(e=>e.tagName==='H3');hb=h0?(parseFloat(getComputedStyle(h0).marginBottom)||0):0;w=document.createElement('div');w.className='shd';w.style.position='static';c.insertBefore(w,kids[0]);kids.forEach(k=>w.appendChild(k))}
+  w.classList.add('shd');w.style.position='static';
+  if(pg)hb=parseFloat(getComputedStyle(w).marginBottom)||0;
+  const sr=sc.getBoundingClientRect(),wr=w.getBoundingClientRect(),t=Math.max(0,Math.round(wr.top-sr.top+sc.scrollTop)),l=Math.max(0,Math.round(wr.left-sr.left)),r=Math.max(0,Math.round(sr.right-wr.right));
+  w.style.cssText='margin:-'+t+'px -'+r+'px 0 -'+l+'px;padding:'+t+'px '+r+'px '+hb+'px '+l+'px;top:-'+(parseFloat(getComputedStyle(sc).paddingTop)||0)+'px';
+}
+function hdWatch(el){if(!el||el._hdw)return;el._hdw=1;new MutationObserver(()=>hdFix(el)).observe(el,{childList:true})}
 const sheet=html=>{const sh=$('#sheet');sh.style.height='';$('#scrim').classList.toggle('blur',fullNext);$('#sheetBody').innerHTML=(tallNext?XB:'')+html;sh.style.transition='none';sh.classList.remove('an');sh.classList.toggle('tall',tallNext);sh.classList.toggle('full',fullNext);sh.classList.toggle('stu',stuNext);$('#scrim').classList.toggle('soft',stuNext);tallNext=fullNext=stuNext=false;void sh.offsetWidth;sh.style.transition='';void sh.offsetWidth;sh.classList.add('on');$('#scrim').classList.add('on')};
+hdWatch($('#sheetBody'));
 let sd=null,sdn=null,setH=0;
 function fitSet(){const sh=$('#sheet');if(!sh.classList.contains('full')||!sh.querySelector('.setbar'))return;if(matchMedia('(max-width:899px)').matches){sh.style.height='';return}sh.style.height='auto';let nat=sh.scrollHeight;{const ac=$('#admCard');if(ac&&ac.classList.contains('open')){const bb=ac.querySelector('.dbb');nat-=bb.scrollHeight}}setH=Math.max(setH,nat);sh.style.height=Math.min(setH,innerHeight-24)+'px'}
 function sdRevert(){if(!sd)return;const d=sd;sd=null;sdn=null;S.name=d.name;S.theme=d.theme;S.fx=d.fx;S.fxS=d.fxS;S.fxP=d.fxP;S.fxO=d.fxO;fxApply();S.accent=d.accent;S.cs=d.cs;S.calColor=d.cal;S.rpOn=d.rp;S.trashOn=d.tr;_ca=null;applyTheme();render()}
@@ -2262,6 +2279,7 @@ document.addEventListener('touchend',e=>{if(pinch){if(!pinch.s){pinch.s=1;putZ(M
 },{passive:true});
 /* Плавное закрытие нижних окон жестом вниз (как в Авито): окно тянется за пальцем, только когда внутри нечего листать */
 function sheetDrag(el,onClose){
+  hdWatch(el);
   const sc=$('#scrim'),mob=()=>matchMedia('(max-width:899px)').matches,EZ='cubic-bezier(.2,.8,.2,1)';
   let y0=0,x0=0,ly=0,lt=0,v=0,d=0,on=false,ok=false,can=false,inn=null;
   const sci=n=>{while(n&&n!==el&&n.nodeType===1){if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return n;n=n.parentElement}return null};   /* вложенный список со своей прокруткой */
