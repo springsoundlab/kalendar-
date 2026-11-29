@@ -461,7 +461,7 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown{padding-right:1
 .btl1{grid-column:5/span 4;grid-row:1/span 2}.btl2{grid-column:9/span 4;grid-row:1/span 2}.btl3{grid-column:5/span 4;grid-row:3/span 2}.btl4{grid-column:9/span 4;grid-row:3/span 2}
 .btl .bsp{position:absolute;left:20px;bottom:14px;width:calc(100% - 40px)}
 .bhd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.bmx{text-align:right}.bmx b{font-size:15px}
-.bcn{display:flex;gap:30px;margin:16px 0 14px}.bcn b{display:block;font-size:30px;font-weight:800;line-height:1.1}.bbar{height:10px;border-radius:6px;background:var(--bg);overflow:hidden}.bbar i{display:block;height:100%;background:var(--ac);border-radius:6px}
+.bcn{display:flex;justify-content:space-between;gap:8px;margin:16px 0 14px}.bcn>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.bcn .bs{margin-top:2px;white-space:nowrap}.bcn b{display:block;font-size:30px;font-weight:800;line-height:1.1}.bbar{height:10px;border-radius:6px;background:var(--bg);overflow:hidden}.bbar i{display:block;height:100%;background:var(--ac);border-radius:6px}
 .btg{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,#2fb344 16%,transparent);color:#2fb344;white-space:nowrap}.btg.y{background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--tx)}.btg.r{background:color-mix(in srgb,#f04438 16%,transparent);color:#f04438}
 .bdy{grid-column:1/span 7;grid-row:5/span 3;display:flex;flex-direction:column}.bch{flex:1;min-height:0;position:relative;margin-top:8px}.bch svg{width:100%;height:100%;display:block}.bem{position:absolute;inset:0;display:grid;place-items:center;color:var(--tx2);font-size:13px}.bxl{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);margin-top:4px}
 .bst{grid-column:8/span 5;grid-row:5/span 3}.bsw{display:flex;align-items:center;gap:18px;height:calc(100% - 22px)}.bsg{position:relative;width:190px;height:190px;flex:none}.bsg svg{width:100%;height:100%}.bsc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}.bsc small{color:var(--tx2);font-size:12px}.bsc b{font-size:17px}.bsl{flex:1;min-width:0}
@@ -570,7 +570,7 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown{padding-right:1
 .bn>.bex{overflow:visible}.bls{overflow:visible;padding:8px 12px}
 .bwb{height:150px}
 .bgl{min-height:0}.bgl svg{flex:none!important;height:120px!important;position:static!important;width:100%!important}.bgl .bgm{position:static!important;padding-top:6px}
-.bcn{gap:18px;flex-wrap:wrap}.bcn b{font-size:26px}
+.bcn{gap:4px}.bcn b{font-size:24px}.bcn .bs{font-size:11px}
 .bn>.adcd{display:block}.bn>.adcd .adall{margin-top:12px}
 .bn>.bdc .bv{font-size:28px}
 }
@@ -583,6 +583,10 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown{padding-right:1
 .binb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}.binw.open .binb{grid-template-rows:1fr}
 .binb>.bin{overflow:hidden;min-height:0;margin:0}.binw.open .binb>.bin{padding-top:8px}
 }
+
+@media (min-width:900px){.bcl .bcn{gap:6px}.bcl .bcn .bs{font-size:10.5px}.bcl .bcn b{font-size:24px}}
+@media (min-width:1181px) and (max-width:1420px){.bcl .bcn .bs{font-size:9.5px}.bcl .bcn b{font-size:22px}}
+@media (min-width:1181px) and (max-width:1340px){.bcl .bcn{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 0}.bcl .bcn>div{grid-column:span 2}.bcl .bcn>div:nth-child(4):nth-last-child(2){grid-column:2/4}.bcl .bcn>div:nth-child(5):last-child{grid-column:4/6}}
 </style>
 </head>
 <body>
@@ -1557,7 +1561,7 @@ const smP=P=>{const n=P.length,f=v=>v.toFixed(1);if(n<3)return 'M'+P.map(q=>f(q[
   const first={};d.allk.forEach(x=>{if(!first[x.k]||x.date<first[x.k])first[x.k]=x.date});
   const cur=[...new Set(d.curk.map(x=>x.k))],inP=dt=>an.per==='all'||(an.per==='y'?dt.startsWith(an.y+'-'):dt.startsWith(an.y+'-'+pad(an.m+1)));
   const nw=cur.filter(k=>an.per==='all'||inP(first[k])).length,rt2=cur.length-nw,pc=cur.length&&an.per!=='all'?Math.round(rt2/cur.length*100):null;
-  const cli=`<div class="bt bcl"><div class="bhd"><h4>${d.cliT}</h4>${pc!=null?`<span class="btg">${pc}% ${d.cliR}</span>`:''}</div><div class="bcn"><div><b>${cur.length}</b><span class="bs">всего</span></div>${an.per==='all'?'':`<div><b>${nw}</b><span class="bs">новых</span></div><div><b>${rt2}</b><span class="bs">${d.cliN}</span></div>`}<div><b>${(S.cx||[]).filter(c=>inP(c.date)).length}</b><span class="bs">отмен</span></div></div><div class="bbar"><i style="width:${pc==null?0:pc}%"></i></div></div>`;
+  const cli=`<div class="bt bcl"><div class="bhd"><h4>${d.cliT}</h4>${pc!=null?`<span class="btg">${pc}% ${d.cliR}</span>`:''}</div><div class="bcn"><div><b>${cur.length}</b><span class="bs">всего</span></div>${an.per==='all'?'':`<div><b>${nw}</b><span class="bs">новых</span></div><div><b>${rt2}</b><span class="bs">${d.cliN}</span></div>`}<div><b>${(S.cx||[]).filter(c=>inP(c.date)).length}</b><span class="bs">отмен</span></div><div><b>${(S.dl||[]).filter(c=>inP(c.date)).length}</b><span class="bs">удалённых</span></div></div><div class="bbar"><i style="width:${pc==null?0:pc}%"></i></div></div>`;
   /* выводы */
   const wbest=wm.indexOf(Math.max(...wm)),wsum=wm.reduce((a,b)=>a+b,0),wlow=wc.indexOf(Math.min(...wc));
   const i1=d.dp==null?(d.L.length||d.wi.length?`Доход за период — <b>${d.hero.v}</b>.`:'За период пока нет данных.'):`Доход ${d.dp>=0?'вырос':'снизился'} на <b>${Math.abs(d.dp)}%</b> ${d.vs}.`;
@@ -2197,7 +2201,7 @@ document.addEventListener('click',e=>{
   if(b=q('[data-delstu]')){delK=b.dataset.delstu;const nm=(allStu().find(a=>a[0]===delK)||[delK,delK])[1];{const yb=$('#cfm [data-cfmyes]'),nb=$('#cfm [data-cfmno]');cfmNo=null;if(yb){yb.textContent='Да, удалить';yb.style.background='#f33';yb.style.color='#fff'}if(nb)nb.textContent='Нет'}$('#cfmT').textContent=SOUND?'Удалить клиента?':'Удалить ученика?';$('#cfmM').textContent='«'+nm+'» будет удалён'+(SOUND?' вместе с записями в календаре и заказами.':' вместе с занятиями в календаре и абонементами.')+' Это действие нельзя отменить.';$('#cfm').classList.add('on');return}
   if(q('[data-cfmno]')||t.id==='cfm'){const g=q('[data-cfmno]')&&cfmNo;cfmCb=null;cfmNo=null;$('#cfm').classList.remove('on');if(g)g();return}
   if(q('[data-cfmyes]')&&cfmCb){const f=cfmCb;cfmCb=null;$('#cfm').classList.remove('on');f();return}
-  if(q('[data-cfmyes]')){const k=delK;delK=null;$('#cfm').classList.remove('on');if(k){S.stu=S.stu.filter(x=>key(x.name)!==k);S.ev=S.ev.filter(e=>key(e.person)!==k);S.subs=S.subs.filter(x=>x.k!==k);S.ord=S.ord.filter(x=>x.k!==k);S.cx=(S.cx||[]).filter(x=>x.k!==k);delete S.st[k];delete S.det[k];save();const l=$('#stuList');if(l)l.innerHTML=stuRows();render();toast(SOUND?'Клиент удалён':'Ученик удалён')}return}
+  if(q('[data-cfmyes]')){const k=delK;delK=null;$('#cfm').classList.remove('on');if(k){if(!Array.isArray(S.dl))S.dl=[];S.dl.push({k,name:(allStu().find(a=>a[0]===k)||[k,k])[1],date:iso(new Date())});S.stu=S.stu.filter(x=>key(x.name)!==k);S.ev=S.ev.filter(e=>key(e.person)!==k);S.subs=S.subs.filter(x=>x.k!==k);S.ord=S.ord.filter(x=>x.k!==k);S.cx=(S.cx||[]).filter(x=>x.k!==k);delete S.st[k];delete S.det[k];save();const l=$('#stuList');if(l)l.innerHTML=stuRows();render();toast(SOUND?'Клиент удалён':'Ученик удалён')}return}
   if(b=q('[data-stu]')){stuK=b.dataset.stu;subOpen=false;if(matchMedia('(min-width:900px)').matches)stuNext=true;else fullNext=true;return sheet(stuHtml())}
   if(q('[data-addstu]')){tallNext=true;return sheet('<h3>'+W.newT+'</h3><label>Имя</label><input id="newStu" placeholder="'+W.newP+'"><button class="btn" id="saveStu">Добавить</button>')}
   if(q('#saveStu')){const n=$('#newStu').value.trim();if(n&&!allStu().some(a=>a[0]===key(n)))S.stu.push({id:String(Date.now()),name:n});save();closeAll();return render()}
