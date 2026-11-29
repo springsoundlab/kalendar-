@@ -574,6 +574,15 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown{padding-right:1
 .bn>.adcd{display:block}.bn>.adcd .adall{margin-top:12px}
 .bn>.bdc .bv{font-size:28px}
 }
+
+.binw,.binb{display:contents}.binh{display:none}
+@media (max-width:899px){
+.bn0{display:flex;flex-direction:column}.bnh{order:0}.bn{order:1}.binw{order:2;display:block;margin-top:12px}.bn0 .adnote{order:3}
+.binh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--ln);background:var(--bg2);color:var(--tx);border-radius:18px;padding:14px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.binh svg{flex:none;transition:transform .25s}.binw.open .binh svg{transform:rotate(180deg)}
+.binb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}.binw.open .binb{grid-template-rows:1fr}
+.binb>.bin{overflow:hidden;min-height:0;margin:0}.binw.open .binb>.bin{padding-top:8px}
+}
 </style>
 </head>
 <body>
@@ -1554,7 +1563,7 @@ const smP=P=>{const n=P.length,f=v=>v.toFixed(1);if(n<3)return 'M'+P.map(q=>f(q[
   const i1=d.dp==null?(d.L.length||d.wi.length?`Доход за период — <b>${d.hero.v}</b>.`:'За период пока нет данных.'):`Доход ${d.dp>=0?'вырос':'снизился'} на <b>${Math.abs(d.dp)}%</b> ${d.vs}.`;
   const i1b=wsum>0?` ${FN[wbest]} — самый доходный день, <b>${Math.round(wm[wbest]/wsum*100)}%</b> выручки.`:'';
   const i3=d.L.length?`Меньше всего записей — в <b>${FA[wlow]}</b> (${wc[wlow]}). Есть куда продавать.`:'Добавьте записи — здесь появятся подсказки по загрузке.';
-  const ins=`<div class="bin"><div><small>✦ ВЫВОД ПЕРИОДА</small>${i1}${i1b}</div><div><small>✦ ВНИМАНИЕ</small>${d.attn}</div><div><small>✦ ВОЗМОЖНОСТЬ</small>${i3}</div></div>`;
+  const ins=`<div class="binw${an.bi?' open':''}"><button type="button" class="binh" data-bin aria-expanded="${an.bi?'true':'false'}"><span>✦ Подсказки по периоду</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="binb"><div class="bin"><div><small>✦ ВЫВОД ПЕРИОДА</small>${i1}${i1b}</div><div><small>✦ ВНИМАНИЕ</small>${d.attn}</div><div><small>✦ ВОЗМОЖНОСТЬ</small>${i3}</div></div></div></div>`;
   const tile=(c,t,v,dl,s)=>`<div class="bt ${c}"><h4>${t}</h4><div class="bv">${v}</div><div class="bd">${dl}</div>${s||''}</div>`;
   const dim=an.per==='m'?new Date(an.y,an.m+1,0).getDate():an.per==='y'?(new Date(an.y,1,29).getMonth()===1?366:365):0,ld=dim?Math.min(100,Math.round(d.L.reduce((t0,e)=>t0+(e.end-e.start)/60,0)/(dim*12)*100)):null;
   const hrsT=ld==null?tile('btl',d.hrs.t,d.hrs.v,d.hrs.d,sp(hv,'var(--les)','l')):`<div class="bt btl"><h4>${d.hrs.t}</h4><div class="bv">${d.hrs.v}</div><div class="bbar"><i style="width:${ld}%"></i></div><div class="bs">${d.vocal?'заполнено':'загрузка'} ${ld}% · 10:00–22:00</div></div>`;
@@ -2198,6 +2207,7 @@ document.addEventListener('click',e=>{
   if(q('[data-ordok]')){if(!SOUND){vOk();return}const ce=ordCheck();if(ce){toast(ce);return}const nx=ordCommit();if(!ordSchedule()){if(nx){S.ord=S.ord.filter(v=>v!==nx);ordId=null}return}if(nx){save();const o9=stat(stuK);$('#ordKp').innerHTML=ordKpH(o9);$('#ordHist').innerHTML=ordHistH(o9);const l9=$('#stuList');if(l9)l9.innerHTML=stuRows();refreshDebt()}const had=!!ordId;ordId=null;cxReset();$('#ordS').value='';$('#ordP').value='';$('#ordPd').value='';$('#ordWrap').hidden=true;$('[data-ordok]').disabled=true;$('[data-ordok]').hidden=true;barSync();const fx=ordFinish();if(had)toast(fx==='part'?'Заказ сохранён · есть задолженность':'Заказ сохранён');return}
   if(q('[data-subtg]')){subSet(!subOpen);return}
   if(q('[data-addsub]')){if(!subOpen){subSet(true);return}const n=+$('#subN').value,b=basePrice()||0,u=$('#subP').value.trim()===''?b:(+$('#subP').value||0);if(n>0){S.subs.push({id:String(Date.now()),k:stuK,total:n,unit:u,price:n*u,base:b,disc:b>u?(b-u)*n:0,date:iso(new Date())});save();$('#sheetBody').innerHTML=stuHtml();render();const c=$('#subCard');if(c){c.classList.add('shine');c.addEventListener('animationend',()=>c.classList.remove('shine'),{once:true})}const sh=$('#sheet');if(sh)scFollow(()=>sh.scrollHeight,()=>true,900)}return}
+  if(b=q('[data-bin]')){an.bi=!an.bi;const w=b.closest('.binw');if(w)w.classList.toggle('open',!!an.bi);b.setAttribute('aria-expanded',an.bi?'true':'false');return}
   if(b=q('[data-rep]')){const fm=b.dataset.rep,Rr=window.__anRep||[],H=['Дата','Клиент','Услуга','Часы','Сумма, ₽'],nm='otchet-'+(an.per==='m'?an.y+'-'+pad(an.m+1):an.per==='y'?an.y:'all'),dl=(blob,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove()},hx=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),tb='<table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px"><tr>'+H.map(h=>'<th>'+hx(h)+'</th>').join('')+'</tr>'+Rr.map(r=>'<tr>'+r.map(c=>'<td>'+hx(c)+'</td>').join('')+'</tr>').join('')+'</table>';if(fm==='csv'){const e2=v=>'"'+String(v).replace(/"/g,'""')+'"',csv='\ufeff'+[H,...Rr].map(r=>r.map(e2).join(';')).join('\r\n');dl(new Blob([csv],{type:'text/csv;charset=utf-8'}),'csv')}else if(fm==='xls'){dl(new Blob(['\ufeff<html><head><meta charset="utf-8"></head><body>'+tb+'</body></html>'],{type:'application/vnd.ms-excel'}),'xls')}else if(fm==='pdf'){const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const d2=fr.contentWindow.document;d2.open();d2.write('<html><head><meta charset="utf-8"><title>'+nm+'</title></head><body>'+tb+'</body></html>');d2.close();setTimeout(()=>{fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>fr.remove(),1500)},300);return}toast('Отчёт сохранён');return}
   if(q('[data-tax]')){tallNext=true;const tr=S.tax==null?4:+S.tax;return sheet('<h3>Налог</h3><label>Ставка налога, %</label><input id="taxIn" inputmode="decimal" placeholder="Например, 4" value="'+String(tr).replace('.',',')+'"><button class="btn" id="saveTax">Сохранить</button>')}
   if(q('#saveTax')){const v=parseFloat(String($('#taxIn').value).replace(/[\s\u00a0]/g,'').replace(',','.'));S.tax=isNaN(v)?4:Math.min(100,Math.max(0,Math.round(v*100)/100));save();closeAll();anUp();return}
