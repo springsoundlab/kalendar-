@@ -2266,7 +2266,7 @@ document.addEventListener('click',e=>{
   if(b=q('#fxSeg button')){S.fx=b.dataset.fx==='1';fxUi();fxApply();return}
   if(b=q('#rpSw')){const on=S.rpOn===false;S.rpOn=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');_ca=null;render();return}
   if(b=q('#themeSeg button')){S.theme=b.dataset.t;return applyTheme()}
-  if(b=q('[data-ph]')){const o=rpList().find(x=>x.k===b.dataset.ph);if(!o)return;const t=o.t,pre={person:t.person,date:o.date,start:t.start,end:t.end,pay:t.pay==='sub'&&stat(o.k).left>0?'sub':'cash'};if(t.service)pre.service=t.service;if(t.price!=null&&t.price!=='')pre.price=t.price;if(t.it)pre.it=t.it.map(x=>({...x}));if(t.dc)pre.dc=t.dc;return form(null,pre)}
+  if(b=q('[data-ph]')){const o=rpList().find(x=>x.k===b.dataset.ph);if(!o)return;const t=o.t,pre={person:t.person,date:o.date,start:t.start,end:t.end,pay:!SOUND&&stat(key(t.person)).left>0?'sub':'cash'};if(t.service)pre.service=t.service;if(t.price!=null&&t.price!=='')pre.price=t.price;if(t.it)pre.it=t.it.map(x=>({...x}));if(t.dc)pre.dc=t.dc;return form(null,pre)}
   if(b=q('.col')){const r=b.getBoundingClientRect(),m=Math.floor((e.clientY-r.top)/H)*60+S0*60;return form(null,{date:b.dataset.date,start:m,end:m+60})}
   if(q('#saveSet')){S.rate={rec:+$('#r1').value||0,lesson:+$('#r2').value||0};save();return toast('Сохранено')}
   if(q('#svcBack')){svcHide();return}
