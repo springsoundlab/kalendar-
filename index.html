@@ -2025,10 +2025,10 @@ const pushUsed=ep=>{try{for(let i=0;i<localStorage.length;i++){const k=localStor
 async function pushOff(){const{s}=await pushSub();if(!s)return;const ep=s.endpoint;await CLOUD.pushDoc(d=>({subs:d.subs.filter(x=>x.ep!==ep),u:Date.now()}));try{localStorage.removeItem('push-ep-'+ME.id)}catch(e){}if(!pushUsed(ep))await s.unsubscribe()}
 async function pushUI(){
   const b=$('#pushSw');if(!b)return;let st='off';
-  try{if(!pushOK())st='na';else if(Notification.permission==='denied')st='den';else{const{s}=await pushSub();let mine='';try{mine=localStorage.getItem('push-ep-'+ME.id)||''}catch(e){}st=s&&mine===s.endpoint?'on':'off'}}catch(e){st='na'}
+  try{if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))st='na';else if(!window.CLOUD||CLOUD._off)st='net';else if(Notification.permission==='denied')st='den';else{const{s}=await pushSub();let mine='';try{mine=localStorage.getItem('push-ep-'+ME.id)||''}catch(e){}st=s&&mine===s.endpoint?'on':'off'}}catch(e){st='na'}
   const b2=$('#pushSw');if(!b2)return;
-  b2.classList.toggle('on',st==='on');b2.setAttribute('aria-checked',st==='on'?'true':'false');b2.disabled=st==='na'||st==='den';b2.style.opacity=b2.disabled?'.45':'';
-  const sm=b2.parentNode.querySelector('small');if(sm)sm.textContent=st==='na'?'Откройте с экрана «Домой»':st==='den'?'Запрещено в настройках телефона':'За час до занятия: шторка и звук';
+  b2.classList.toggle('on',st==='on');b2.setAttribute('aria-checked',st==='on'?'true':'false');b2.disabled=st==='na'||st==='den'||st==='net';b2.style.opacity=b2.disabled?'.45':'';
+  const sm=b2.parentNode.querySelector('small');if(sm)sm.textContent=st==='na'?'Откройте с экрана «Домой»':st==='net'?'Нет связи с облаком, попробуйте позже':st==='den'?'Запрещено в настройках телефона':'За час до занятия: шторка и звук';
 }
 async function pushToggle(b){
   if(b.disabled||b._bz)return;b._bz=1;const want=!b.classList.contains('on');
