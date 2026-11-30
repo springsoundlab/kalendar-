@@ -982,6 +982,8 @@ function jsOf(S){const evx={};
 const cut=(s,n)=>{const r=[];let i=0;while(i<s.length){let j=Math.min(i+n,s.length);if(j<s.length){const c=s.charCodeAt(j-1);if(c>=0xD800&&c<0xDC00)j--}r.push(s.slice(i,j));i=j}return r.length?r:['']};
 let busy=false,again=false;
 CL.save=(S,now)=>{CL._S=S;CL._v=(CL._v||0)+1;CL._dirty=true;clearTimeout(CL._sn);CL._sn=setTimeout(snapNow,250);clearTimeout(CL._t);CL._t=now?0:setTimeout(flush,700);if(now)flush()};
+/* оповещения: адреса устройств лежат в users/<uid>/private/push — их читает сервер оповещений */
+CL.pushDoc=async fn=>{const {F,db}=fb;if(!CL.me||CL.solo||CL._off||!db)throw new Error('offline');const r=F.doc(db,CL.root||'users',CL.me,'private','push'),sn=await F.getDoc(r),d=sn.exists()?sn.data():{};const nd=fn({subs:Array.isArray(d.subs)?d.subs:[]});await F.setDoc(r,nd);return nd};
 async function flush(){
   clearTimeout(CL._t);CL._t=0;
   if(busy){again=true;return}
@@ -1980,9 +1982,10 @@ function settings(){
   <div class="card"><label style="margin-top:0">Тема</label><div class="seg sx" id="themeSeg" data-i="1" style="margin-top:8px;background:var(--bg)"><button data-t="light">Светлая</button><button data-t="auto">Авто</button><button data-t="dark">Тёмная</button></div></div>
   <div class="card"><label style="margin-top:0">Изменить цвет</label><div class="seg sx two" id="accMode" data-i="0" style="background:var(--bg)"><button data-am="ui">Интерфейс</button><button data-am="cal">Календарь</button></div><div id="accBody"><div class="accp" id="accUi"><div class="sw" id="accSw">${ACC.map(a=>`<button data-ac="${a[0]}" title="${a[1]}" aria-label="${a[1]}" style="--c:${a[0]};--k:${parseInt(a[0].slice(1),16)>0&&((.299*(parseInt(a[0].slice(1),16)>>16)+.587*(parseInt(a[0].slice(1),16)>>8&255)+.114*(parseInt(a[0].slice(1),16)&255))/255>.6)?'#17171a':'#fff'}"></button>`).join('')}</div><div class="sbl" id="accSavedLb">Мои цвета</div><div class="sw" id="accSaved" style="margin-top:18px"></div><p style="color:var(--tx2);font-size:13px;margin:10px 0 0">Цвет кнопок, выбранных дат и акцентов интерфейса.</p></div><div class="accp off" id="accCal"><div class="sw" id="accCalSw"></div><p style="color:var(--tx2);font-size:13px;margin:10px 0 0">Этим цветом ваши записи видят все в календаре. Цвета, которые уже заняли другие, выбрать нельзя.</p></div></div></div>
   ${SOUND?'':`<div class="card setrow"><div><b>Повторяющиеся занятия</b><small>Подсказка на следующее занятие в календаре</small></div><button type="button" class="tgl${S.rpOn===false?'':' on'}" id="rpSw" role="switch" aria-checked="${S.rpOn===false?'false':'true'}" aria-label="Повторяющиеся занятия"></button></div>`}
+  <div class="card setrow"><div><b>Оповещения о занятиях</b><small>За час до занятия: шторка и звук</small></div><button type="button" class="tgl" id="pushSw" role="switch" aria-checked="false" aria-label="Оповещения о занятиях"></button></div>
   
   <div class="setbar"><div class="row"><button class="btn g" id="setCancel">Отмена</button><button class="btn" id="setSave">Сохранить</button></div></div>`);
-  applyTheme();fitSet();
+  applyTheme();fitSet();pushUI();
 }
 
 let tallNext=false,fullNext=false,stuNext=false;
@@ -2004,6 +2007,36 @@ function hdWatch(el){if(!el||el._hdw)return;el._hdw=1;new MutationObserver(()=>h
 const sheet=html=>{const sh=$('#sheet');sh.style.height='';$('#scrim').classList.toggle('blur',fullNext);$('#sheetBody').innerHTML=(tallNext?XB:'')+html;sh.style.transition='none';sh.classList.remove('an');sh.classList.toggle('tall',tallNext);sh.classList.toggle('full',fullNext);sh.classList.toggle('stu',stuNext);$('#scrim').classList.toggle('soft',stuNext);tallNext=fullNext=stuNext=false;void sh.offsetWidth;sh.style.transition='';void sh.offsetWidth;sh.classList.add('on');$('#scrim').classList.add('on');hdFix($('#sheetBody'))};
 hdWatch($('#sheetBody'));
 let sd=null,sdn=null,setH=0;
+/* ---------- оповещения о занятиях (шторка + звук за час до начала) ----------
+   Устройство подписывается на push, адрес сохраняется в облако, а сервер на Cloudflare (файл worker.js) рассылает оповещения. */
+const PUSH_KEY="BIvhPEMUdtd08k-aMr_9Eveo6RoV4zy7ns7A8idpe9MUkrdNiielpdwHUISsRWVHNlCjztzCIud_uf0yTAtDTws";
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!window.CLOUD&&!CLOUD.solo&&!CLOUD._off;
+const pushU8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
+const pushSub=async()=>{const r=await navigator.serviceWorker.ready;return{r,s:await r.pushManager.getSubscription()}};
+const pushSave=async s=>{const j=s.toJSON();await CLOUD.pushDoc(d=>({subs:d.subs.filter(x=>x.ep!==j.endpoint).concat([{ep:j.endpoint,p:j.keys.p256dh,a:j.keys.auth}]),u:Date.now()}));try{localStorage.setItem('push-ep-'+ME.id,j.endpoint)}catch(e){}};
+async function pushOn(){
+  if(!pushOK())throw new Error('na');
+  if(Notification.permission==='denied'||(await Notification.requestPermission())!=='granted')throw new Error('denied');
+  const{r,s}=await pushSub();let sub=s;
+  if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushU8(PUSH_KEY)});
+  try{await pushSave(sub)}catch(e){try{await sub.unsubscribe()}catch(x){}throw e}
+}
+async function pushOff(){const{s}=await pushSub();if(!s)return;const ep=s.endpoint;await s.unsubscribe();try{localStorage.removeItem('push-ep-'+ME.id)}catch(e){}try{await CLOUD.pushDoc(d=>({subs:d.subs.filter(x=>x.ep!==ep),u:Date.now()}))}catch(e){}}
+async function pushUI(){
+  const b=$('#pushSw');if(!b)return;let st='off';
+  try{if(!pushOK())st='na';else if(Notification.permission==='denied')st='den';else{const{s}=await pushSub();st=s?'on':'off'}}catch(e){st='na'}
+  const b2=$('#pushSw');if(!b2)return;
+  b2.classList.toggle('on',st==='on');b2.setAttribute('aria-checked',st==='on'?'true':'false');b2.disabled=st==='na'||st==='den';b2.style.opacity=b2.disabled?'.45':'';
+  const sm=b2.parentNode.querySelector('small');if(sm)sm.textContent=st==='na'?'Откройте с экрана «Домой»':st==='den'?'Запрещено в настройках телефона':'За час до занятия: шторка и звук';
+}
+async function pushToggle(b){
+  if(b.disabled||b._bz)return;b._bz=1;const want=!b.classList.contains('on');
+  try{if(want)await pushOn();else await pushOff();toast(want?'Оповещения включены':'Оповещения выключены')}
+  catch(e){const m=String(e&&e.message);toast(m==='denied'?'Разрешите оповещения в настройках телефона':m==='na'?'Оповещения здесь недоступны':'Не удалось включить оповещения')}
+  b._bz=0;pushUI();
+}
+/* при запуске обновляем сохранённый адрес устройства (он мог измениться) */
+setTimeout(async()=>{try{if(!pushOK()||Notification.permission!=='granted')return;const{s}=await pushSub();if(s&&localStorage.getItem('push-ep-'+ME.id)!==s.endpoint)await pushSave(s)}catch(e){}},6000);
 function fitSet(){const sh=$('#sheet');if(!sh.classList.contains('full')||!sh.querySelector('.setbar'))return;if(matchMedia('(max-width:899px)').matches){sh.style.height='';return}sh.style.height='auto';let nat=sh.scrollHeight;for(const id of ['#admCard','#datCard']){const ac=$(id);if(ac&&ac.classList.contains('open')){const bb=ac.querySelector('.dbb');nat-=bb.scrollHeight}}setH=Math.max(setH,nat+56);sh.style.height=Math.min(setH,innerHeight-24)+'px'}
 function sdRevert(){if(!sd)return;const d=sd;sd=null;sdn=null;S.name=d.name;S.theme=d.theme;S.fx=d.fx;S.fxS=d.fxS;S.fxP=d.fxP;S.fxO=d.fxO;fxApply();S.accent=d.accent;S.cs=d.cs;S.calColor=d.cal;S.rpOn=d.rp;_ca=null;applyTheme();render()}
 /* плавная смена содержимого окна: старое остаётся на месте, новое выезжает сбоку (dir 1 — справа, -1 — слева) */
@@ -2264,6 +2297,7 @@ document.addEventListener('click',e=>{
   if(b=q('#fxPart button')){S.fxP=b.dataset.fp==='1';S.fxO=false;const sg=$('#fxPart');if(sg){$$('#fxPart button').forEach(x=>x.classList.toggle('on',x===b));sg.dataset.i=S.fxP?1:0}fxPartSet();fxCordUi();return}
   if(b=q('#fxPrev button')){fxPrev(FX.prev===b.dataset.pv?'':b.dataset.pv);return}
   if(b=q('#fxSeg button')){S.fx=b.dataset.fx==='1';fxUi();fxApply();return}
+  if(b=q('#pushSw')){pushToggle(b);return}
   if(b=q('#rpSw')){const on=S.rpOn===false;S.rpOn=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');_ca=null;render();return}
   if(b=q('#themeSeg button')){S.theme=b.dataset.t;return applyTheme()}
   if(b=q('[data-ph]')){const o=rpList().find(x=>x.k===b.dataset.ph);if(!o)return;const t=o.t,pre={person:t.person,date:o.date,start:t.start,end:t.end,pay:!SOUND&&stat(key(t.person)).left>0?'sub':'cash'};if(t.service)pre.service=t.service;if(t.price!=null&&t.price!=='')pre.price=t.price;if(t.it)pre.it=t.it.map(x=>({...x}));if(t.dc)pre.dc=t.dc;return form(null,pre)}
