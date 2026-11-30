@@ -2010,7 +2010,7 @@ let sd=null,sdn=null,setH=0;
 /* ---------- оповещения о занятиях (шторка + звук за час до начала) ----------
    Устройство подписывается на push, адрес сохраняется в облако, а сервер на Cloudflare (файл worker.js) рассылает оповещения. */
 const PUSH_KEY="BIvhPEMUdtd08k-aMr_9Eveo6RoV4zy7ns7A8idpe9MUkrdNiielpdwHUISsRWVHNlCjztzCIud_uf0yTAtDTws";
-const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!window.CLOUD&&!CLOUD.solo&&!CLOUD._off;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!window.CLOUD&&!CLOUD._off;
 const pushU8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
 const pushSub=async()=>{const r=await navigator.serviceWorker.ready;return{r,s:await r.pushManager.getSubscription()}};
 const pushSave=async s=>{const j=s.toJSON();await CLOUD.pushDoc(d=>({subs:d.subs.filter(x=>x.ep!==j.endpoint).concat([{ep:j.endpoint,p:j.keys.p256dh,a:j.keys.auth}]),u:Date.now()}));try{localStorage.setItem('push-ep-'+ME.id,j.endpoint)}catch(e){}};
@@ -2021,10 +2021,11 @@ async function pushOn(){
   if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushU8(PUSH_KEY)});
   try{await pushSave(sub)}catch(e){try{await sub.unsubscribe()}catch(x){}throw e}
 }
-async function pushOff(){const{s}=await pushSub();if(!s)return;const ep=s.endpoint;await s.unsubscribe();try{localStorage.removeItem('push-ep-'+ME.id)}catch(e){}try{await CLOUD.pushDoc(d=>({subs:d.subs.filter(x=>x.ep!==ep),u:Date.now()}))}catch(e){}}
+const pushUsed=ep=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('push-ep-')===0&&k!=='push-ep-'+ME.id&&localStorage.getItem(k)===ep)return true}}catch(e){}return false};
+async function pushOff(){const{s}=await pushSub();if(!s)return;const ep=s.endpoint;await CLOUD.pushDoc(d=>({subs:d.subs.filter(x=>x.ep!==ep),u:Date.now()}));try{localStorage.removeItem('push-ep-'+ME.id)}catch(e){}if(!pushUsed(ep))await s.unsubscribe()}
 async function pushUI(){
   const b=$('#pushSw');if(!b)return;let st='off';
-  try{if(!pushOK())st='na';else if(Notification.permission==='denied')st='den';else{const{s}=await pushSub();st=s?'on':'off'}}catch(e){st='na'}
+  try{if(!pushOK())st='na';else if(Notification.permission==='denied')st='den';else{const{s}=await pushSub();let mine='';try{mine=localStorage.getItem('push-ep-'+ME.id)||''}catch(e){}st=s&&mine===s.endpoint?'on':'off'}}catch(e){st='na'}
   const b2=$('#pushSw');if(!b2)return;
   b2.classList.toggle('on',st==='on');b2.setAttribute('aria-checked',st==='on'?'true':'false');b2.disabled=st==='na'||st==='den';b2.style.opacity=b2.disabled?'.45':'';
   const sm=b2.parentNode.querySelector('small');if(sm)sm.textContent=st==='na'?'Откройте с экрана «Домой»':st==='den'?'Запрещено в настройках телефона':'За час до занятия: шторка и звук';
