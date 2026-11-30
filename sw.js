@@ -64,3 +64,18 @@ self.addEventListener('fetch',e=>{
   if(u.origin===self.location.origin){e.respondWith(netFirst(r));return}
   if(u.href.startsWith(FBP)){e.respondWith(cacheFirst(r))}
 });
+
+/* оповещения о занятиях: шторка со звуком приходит с сервера (worker.js) даже когда приложение закрыто */
+self.addEventListener('push',e=>{
+  let d={};try{d=e.data?e.data.json():{}}catch(x){}
+  e.waitUntil(self.registration.showNotification(d.t||'Скоро занятие',{body:d.b||'',tag:d.g||'lesson',renotify:false,data:{url:self.registration.scope}}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const url=(e.notification.data&&e.notification.data.url)||self.registration.scope;
+  e.waitUntil((async()=>{
+    const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const c of cs){if('focus' in c){try{return await c.focus()}catch(x){}}}
+    if(self.clients.openWindow)return self.clients.openWindow(url);
+  })());
+});
