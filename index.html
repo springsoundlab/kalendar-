@@ -1192,6 +1192,8 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-book]')){vPlus();return}
   if(b=t.closest('[data-ss]')){S.st[stuK]=b.dataset.ss;save();$$('#stSeg button').forEach(x=>x.classList.toggle('on',x===b));{const sg=$('#stSeg');if(sg){sg.classList.remove('none');sg.dataset.i=Object.keys(ST).indexOf(S.st[stuK])}}const l=$('#stuList');if(l)l.innerHTML=stuRows();if(SOUND&&$('#ordWrap')){ordPartUi();ordSave()}return}
   $$('.stm.on').forEach(x=>x.classList.remove('on'))});
+const stuDup=(n,ex)=>{const c=x=>key(x).replace(/\s+/g,' '),t=c(n);return allStu().some(a=>a[0]!==ex&&c(a[1])===t)};
+const stuDupMsg=()=>(SOUND?'Клиент':'Ученик')+' с таким именем уже есть. Введите другое имя';
 const allStu=()=>{const m=new Map();S.stu.forEach(s=>m.set(key(s.name),s.name));S.ev.forEach(e=>{if(e.hh)return;const k=key(e.person);if(k&&!m.has(k))m.set(k,e.person.trim())});return[...m]};
 const subN=n=>String(n).replace('.',',');
 const fmtHM=m=>Math.floor(m/60)+' ч '+(m%60)+' мин';
@@ -1844,7 +1846,7 @@ document.addEventListener('focusout',e=>{const t=e.target;if(!t.dataset||t.datas
 function stuRename(raw){const nn=String(raw||'').trim().slice(0,40),ok=stuK,nk=key(nn),old=(allStu().find(a=>a[0]===ok)||[ok,ok])[1];
   if(!nn){toast('Введите имя');return old}
   if(nn===old)return old;
-  if(nk!==ok&&allStu().some(a=>a[0]===nk)){toast(SOUND?'Клиент с таким именем уже есть':'Ученик с таким именем уже есть');return old}
+  if(stuDup(nn,ok)){toast(stuDupMsg());return old}
   S.stu.forEach(x=>{if(key(x.name)===ok)x.name=nn});
   S.ev.forEach(e=>{if(key(e.person)===ok)e.person=nn});
   S.subs.forEach(x=>{if(x.k===ok)x.k=nk});S.ord.forEach(x=>{if(x.k===ok)x.k=nk});(S.cx||[]).forEach(x=>{if(x.k===ok){x.k=nk;x.person=nn}});
@@ -2263,7 +2265,7 @@ document.addEventListener('click',e=>{
   if(q('[data-cfmyes]')){const k=delK;delK=null;$('#cfm').classList.remove('on');if(k){if(!Array.isArray(S.dl))S.dl=[];S.dl.push({k,name:(allStu().find(a=>a[0]===k)||[k,k])[1],date:iso(new Date())});S.stu=S.stu.filter(x=>key(x.name)!==k);S.ev=S.ev.filter(e=>key(e.person)!==k);S.subs=S.subs.filter(x=>x.k!==k);S.ord=S.ord.filter(x=>x.k!==k);S.cx=(S.cx||[]).filter(x=>x.k!==k);delete S.st[k];delete S.det[k];save();const l=$('#stuList');if(l)l.innerHTML=stuRows();render();toast(SOUND?'Клиент удалён':'Ученик удалён')}return}
   if(b=q('[data-stu]')){stuK=b.dataset.stu;subOpen=false;if(matchMedia('(min-width:900px)').matches)stuNext=true;else fullNext=true;return sheet(stuHtml())}
   if(q('[data-addstu]')){tallNext=true;return sheet('<h3>'+W.newT+'</h3><label>Имя</label><input id="newStu" placeholder="'+W.newP+'"><button class="btn" id="saveStu">Добавить</button>')}
-  if(q('#saveStu')){const n=$('#newStu').value.trim();if(n&&!allStu().some(a=>a[0]===key(n)))S.stu.push({id:String(Date.now()),name:n});save();closeAll();return render()}
+  if(q('#saveStu')){const inp=$('#newStu'),n=inp.value.trim();if(n&&stuDup(n)){toast(stuDupMsg());inp.focus();inp.select();return}if(n)S.stu.push({id:String(Date.now()),name:n});save();closeAll();return render()}
   if(q('[data-debtopen]')){debtSet(!debtOpen);return}
   if(q('[data-debtpay]')){debtPay();return}
   if(q('[data-ordplus]')){const w=$('#ordWrap');if(w.hidden){w.hidden=false;w.classList.remove('owin');void w.offsetWidth;w.classList.add('owin');$('[data-ordok]').disabled=false;$('[data-ordok]').hidden=false;$('.sbr').hidden=true;ordPartUi();barSync()}else{ordId=null;cxReset();$('#ordS').value='';$('#ordP').value='';$('#ordPd').value='';ordPartUi();oReset()}w.scrollIntoView({block:'nearest',behavior:'smooth'});return}
