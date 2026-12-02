@@ -1193,7 +1193,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-ss]')){S.st[stuK]=b.dataset.ss;save();$$('#stSeg button').forEach(x=>x.classList.toggle('on',x===b));{const sg=$('#stSeg');if(sg){sg.classList.remove('none');sg.dataset.i=Object.keys(ST).indexOf(S.st[stuK])}}const l=$('#stuList');if(l)l.innerHTML=stuRows();if(SOUND&&$('#ordWrap')){ordPartUi();ordSave()}return}
   $$('.stm.on').forEach(x=>x.classList.remove('on'))});
 const stuDup=(n,ex)=>{const c=x=>key(x).replace(/\s+/g,' '),t=c(n);return allStu().some(a=>a[0]!==ex&&c(a[1])===t)};
-const stuDupMsg=()=>(SOUND?'Клиент':'Ученик')+' с таким именем уже есть. Введите другое имя';
+const stuDupMsg=()=>(SOUND?'Клиент':'Ученик')+' с таким именем уже есть';
 const allStu=()=>{const m=new Map();S.stu.forEach(s=>m.set(key(s.name),s.name));S.ev.forEach(e=>{if(e.hh)return;const k=key(e.person);if(k&&!m.has(k))m.set(k,e.person.trim())});return[...m]};
 const subN=n=>String(n).replace('.',',');
 const fmtHM=m=>Math.floor(m/60)+' ч '+(m%60)+' мин';
