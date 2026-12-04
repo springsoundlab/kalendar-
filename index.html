@@ -2124,7 +2124,7 @@ function detail(id){
 }
 function form(id,pre){
   const e=S.ev.find(x=>x.id===id)||Object.assign({type:ME.role==='sound'?'rec':'lesson',person:'',date:iso(cur),start:10*60,end:11*60,note:''},pre||{});
-  let type=ME.role==='sound'?'rec':'lesson',dval=e.date,dm=pd(e.date);const desk=matchMedia('(min-width:900px)').matches;let ts=e.start,te=e.end,tact=null,bk=null;let hs=!!(id&&S.ev.find(x=>x.id===id))||!!(pre&&pre.start!=null),he=hs;
+  let type=ME.role==='sound'?'rec':'lesson',dval=e.date,dm=pd(e.date);const desk=matchMedia('(min-width:900px)').matches;let ts=e.start,te=e.end,tact=null,bk=null,tUser=false;let hs=!!(id&&S.ev.find(x=>x.id===id))||!!(pre&&pre.start!=null),he=hs;
   tallNext=true;
   sheet(`${!id?'<button type="button" class="gbtn" id="fSvc" aria-label="Услуги" title="Услуги"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>':''}<h3>${id?'Изменить':'Новая запись'}</h3>
   <div class="seg" id="fType" style="display:none"><button data-v="lesson">Урок вокала</button><button data-v="rec">Запись песни</button></div>
@@ -2174,14 +2174,14 @@ function form(id,pre){
     [ch,cm].forEach(c=>c.onscroll=()=>{const L=c===c.parentNode.children[0]?24:60;if(c.scrollTop<L*22||c.scrollTop>L*44*6.5)wrap(c,L);mark(c);hap(c,L,lock);if(lock)return;clearTimeout(c._t);c._t=setTimeout(()=>{
       wrap(ch,24);wrap(cm,60);
       const nv=(Math.round(ch.scrollTop/44)%24)*60+Math.round(cm.scrollTop/44)%60;
-      if(tact==='s'){const d=te-ts;ts=nv;te=Math.min(ts+d,1439);hs=true}else{te=nv;he=true}showT()},100)});
+      if(tact==='s'){const d=te-ts;ts=nv;te=Math.min(ts+d,1439);hs=true}else{te=nv;he=true}tUser=true;showT()},100)});
   };
   const openT=k=>{
-    if(tact===null)bk=[ts,te,hs,he];
+    if(tact===null)bk=[ts,te,hs,he,tUser];
     if(desk){fClose($('#dpin'),1);const p=$('#tpin');if(p.classList.contains('open')&&tact===k)return closeT();tact=k;buildW(p);if(p._cl&&p._fin){p._fin();p.classList.add('open')}p.style.maxHeight='';p.classList.add('open');keepV(p)}
     else{tact=k;buildW($('#tpw'));$('#tpop').classList.add('on')}
   };
-  const tclick=ev=>{const w=ev.target.closest('.wv');if(w){const c=w.parentNode;c.scrollTo({top:[...c.children].indexOf(w)*44,behavior:'smooth'});return}if(ev.target.closest('[data-tcancel]')){if(bk){ts=bk[0];te=bk[1];hs=bk[2];he=bk[3];showT()}return closeT()}if(ev.target.closest('[data-tdone]')){if(tact==='s')hs=true;else if(tact)he=true;showT();closeT()}};
+  const tclick=ev=>{const w=ev.target.closest('.wv');if(w){const c=w.parentNode;c.scrollTo({top:[...c.children].indexOf(w)*44,behavior:'smooth'});return}if(ev.target.closest('[data-tcancel]')){if(bk){ts=bk[0];te=bk[1];hs=bk[2];he=bk[3];tUser=!!bk[4];showT()}return closeT()}if(ev.target.closest('[data-tdone]')){if(tact==='s')hs=true;else if(tact)he=true;showT();closeT()}};
   $('#tpin').onclick=$('#tpw').onclick=tclick;
   $('#tpop').onclick=ev=>{if(ev.target.id==='tpop')closeT()};
   $('#fS').onclick=()=>openT('s');$('#fE').onclick=()=>openT('e');
@@ -2206,7 +2206,7 @@ function form(id,pre){
     const showS=()=>{const q=key(si.value);const h=hFind();if(h){hAuto=true;hSet(h)}else hAuto=false;{const x=xFind();if(x){if(lastX!==x.id){lastX=x.id;$('#fOrdQ').value=1}xAuto=true;xSet(x)}else{lastX=null;xAuto=false;xUi()}}if(S.svcT&&!q){sg2.innerHTML='';sg2.classList.remove('on');return}const m=[...(S.svc||[]).map(x=>[x,0])].filter(a=>!q||key(a[0].name).startsWith(q)).filter(a=>key(a[0].name)!==q);sg2.innerHTML=m.map(a=>`<div data-sv="${esc(a[0].id)}">${esc(a[0].name)}${a[1]===2?' <small style="color:var(--tx2)">· доп.</small>':''}</div>`).join('');sg2.classList.toggle('on',m.length>0)};
     si.onfocus=si.oninput=showS;si.onblur=()=>{if(!svcHold)sg2.classList.remove('on')};
     sg2.onmousedown=ev=>ev.preventDefault();
-    sg2.onclick=ev=>{const d=ev.target.closest('[data-sv]');if(!d)return;const x=(S.svc||[]).find(v=>v.id===d.dataset.sv),hh=null,xx=null;if(!x&&!hh&&!xx)return;if(xx){si.value=xx.name;hAuto=false;xAuto=true;lastX=xx.id;$('#fOrdQ').value=1;xSet(xx);sg2.classList.remove('on');return}if(hh){si.value=hh.name;hAuto=true;hSet(hh);sg2.classList.remove('on');return}hAuto=false;si.value=x.name;pi.value=x.price;pi.dispatchEvent(new Event('input',{bubbles:true}));if(!SOUND){svcP=x.price;manP=false;autoP=false;if(x.dur>0){te=Math.min(ts+x.dur,1439);he=true;showT()}upPay()}sg2.classList.remove('on')};
+    sg2.onclick=ev=>{const d=ev.target.closest('[data-sv]');if(!d)return;const x=(S.svc||[]).find(v=>v.id===d.dataset.sv),hh=null,xx=null;if(!x&&!hh&&!xx)return;if(xx){si.value=xx.name;hAuto=false;xAuto=true;lastX=xx.id;$('#fOrdQ').value=1;xSet(xx);sg2.classList.remove('on');return}if(hh){si.value=hh.name;hAuto=true;hSet(hh);sg2.classList.remove('on');return}hAuto=false;si.value=x.name;pi.value=x.price;pi.dispatchEvent(new Event('input',{bubbles:true}));if(!SOUND){svcP=x.price;manP=false;autoP=false;if(x.dur>0&&!tUser){te=Math.min(ts+x.dur,1439);he=true;showT()}upPay()}sg2.classList.remove('on')};
     if($('#fSvc'))$('#fSvc').onclick=()=>{svcShow()};if(!SOUND){pi.addEventListener('input',()=>{if(!hBusy&&!autoSet){manP=true;autoP=false}});si.addEventListener('input',()=>{if(pay==='sub')upPay()})}}
   {const xs=$('#fXcS'),xg=$('#fXcSug'),xq=$('#fXcQ'),xi=$('#fXcQi'),xc=$('#fXc'),xb=xc.querySelector('.dbb');
     const xf=()=>xLook(xs.value),hrs=()=>hs&&he&&te>ts?(te-ts)/60:1,xItem=x=>x.h?(p=>({name:x.name,price:p,q:1,h:xRate,a:1}))(Math.max(0,Math.round(+xq.value)||0)):{name:x.name,price:x.price,q:qn()};let xm=null,xAu=false,xRate=0;const xMode=x=>{const id=x&&x.h?x.id:null;if(id===xm)return;const was=xm;xm=id;if(id){xq.placeholder='Стоимость, ₽';xq.min=0;xq.removeAttribute('max');xRate=x.price;xq.value=Math.round(xRate*hrs());xAu=true}else{xq.placeholder='Количество';xq.min=1;xq.max=999;if(was)xq.value=''}};hRecalc=()=>{if(xcL.some(v=>v.h&&v.a)){xcL.forEach(v=>{if(v.h&&v.a)v.price=Math.round(v.h*hrs())});rl()}if(xm&&xAu){const x=xf();if(x&&x.h){xq.value=Math.round(xRate*hrs());ui()}}};const qn=()=>Math.min(999,Math.max(1,Math.round(+xq.value)||1));
