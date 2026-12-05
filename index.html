@@ -607,7 +607,7 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 .sbi.sbc .sbf{background:#a855f7;color:#fff}
 .cend{font-size:12px;font-weight:600;color:#e57373}
 .cend.on{color:#2fb344}
-.admg{border-top:1px solid var(--ln)}.admgh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;text-align:left;color:var(--tx)}.admgh b{flex:1}.admgc{color:var(--tx2);font-weight:600;font-size:14px}.admgh svg{flex:none;color:var(--tx2);transition:transform .25s}.admg.open .admgh svg{transform:rotate(180deg)}.admgb{display:none;padding-left:12px;border-left:2px solid var(--ln);margin-bottom:6px}.admg.open .admgb{display:block}
+.admg{border-top:1px solid var(--ln)}.admgh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;text-align:left;color:var(--tx)}.admgh b{flex:1}.admgc{color:var(--tx2);font-weight:600;font-size:14px}.admgh svg{flex:none;color:var(--tx2);transition:transform .25s}.admg.open .admgh svg{transform:rotate(180deg)}.admgb{max-height:0;overflow:hidden;padding-left:12px;border-left:2px solid var(--ln);transition:max-height .32s cubic-bezier(.4,0,.2,1)}
 </style>
 </head>
 <body>
@@ -2021,10 +2021,10 @@ function admRender(){
   Object.keys(P).forEach(u=>{if(!seen.has(u)&&u!==ME.id)rows.push({u,n:P[u].name||'Без имени',c:''})});
   const so1=A.mode==='solo';
   const rf=r=>`<div class="admr"><span class="admn">${esc(r.n)}${r.m?' <small style="display:inline-block;margin-left:4px;padding:1px 8px;border:1px solid var(--tx);border-radius:999px;font-size:11px;font-weight:600;line-height:16px;vertical-align:1px;color:var(--tx)">Частный</small>':''}</span><span class="admc">${r.c?r.c.slice(0,4)+'-'+r.c.slice(4):'—'}</span><button class="sdel" data-coldel="${esc(r.u)}" data-code="${esc(r.c)}" data-nm="${esc(r.n)}" aria-label="Удалить аккаунт"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f04438" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>`;
-  const rs=rows.filter(r=>!!r.m===so1);
+  const rs=rows.filter(r=>!!r.m===so1),shE=$('#sheet'),st0=shE?shE.scrollTop:0;
   if(so1)l.innerHTML=rs.map(r=>rf({...r,m:false})).join('');
-  else{const go=!!A.gOpen;l.innerHTML=rs.length?`<div class="admg${go?' open':''}"><button type="button" class="admgh" data-admg aria-expanded="${go}"><b>Группа 1</b><span class="admgc">${rs.length}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="admgb">${rs.map(rf).join('')}</div></div>`:''}
-  fitSet();
+  else{const go=!!A.gOpen;l.innerHTML=rs.length?`<div class="admg${go?' open':''}"><button type="button" class="admgh" data-admg aria-expanded="${go}"><b>Группа 1</b><span class="admgc">${rs.length}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="admgb"${go?' style="max-height:none"':''}>${rs.map(rf).join('')}</div></div>`:''}
+  if(shE)shE.scrollTop=st0;
 }
 function admInit(){if(!IS_ADM)return;CLOUD.adm.cb=admRender;CLOUD.adm.start();admRender()}
 if(IS_ADM){try{CLOUD.adm.cb=admRender;CLOUD.adm.start()}catch(e){console.warn(e)}}
@@ -2393,7 +2393,7 @@ document.addEventListener('click',e=>{
   if(q('[data-det]')){detShow();return}
   if(q('#detBack')){detHide();return}
   if(q('#datT')){const c=$('#datCard'),b=c.querySelector('.dbb'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#datT').setAttribute('aria-expanded',o);clearTimeout(c._t);b.style.maxHeight=b.scrollHeight+'px';if(!o){void b.offsetHeight;b.style.maxHeight='0px'}else c._t=setTimeout(()=>{if(c.classList.contains('open'))b.style.maxHeight='none'},360);return}
-  if(b=q('[data-admg]')){const g=b.parentNode,o=!g.classList.contains('open');g.classList.toggle('open',o);b.setAttribute('aria-expanded',o);CLOUD.adm.gOpen=o;return}
+  if(b=q('[data-admg]')){const g=b.parentNode,gb=g.querySelector('.admgb'),o=!g.classList.contains('open');g.classList.toggle('open',o);b.setAttribute('aria-expanded',o);CLOUD.adm.gOpen=o;clearTimeout(g._t);gb.style.maxHeight=gb.scrollHeight+'px';if(!o){void gb.offsetHeight;gb.style.maxHeight='0px'}else g._t=setTimeout(()=>{if(g.classList.contains('open'))gb.style.maxHeight='none'},360);return}
   if(q('#admT')){const c=$('#admCard'),b=c.querySelector('.dbb'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#admT').setAttribute('aria-expanded',o);clearTimeout(c._t);b.style.maxHeight=b.scrollHeight+'px';if(!o){void b.offsetHeight;b.style.maxHeight='0px'}else c._t=setTimeout(()=>{if(c.classList.contains('open'))b.style.maxHeight='none'},360);return}
   if(q('#detSave')){const ae=document.activeElement;if(ae&&ae.blur&&ae.closest&&ae.closest('#detPage'))ae.blur();save();detHide();toast('Сохранено');return}
   if(q('#bdBtn')){bdOpen('bd');return}if(q('#fdBtn')){bdOpen('fd');return}
