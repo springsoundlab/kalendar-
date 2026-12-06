@@ -333,7 +333,7 @@ body{padding-left:min(82vw,280px)}
 .cpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cpg div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--tx2);font-weight:600}
 #cpOv input{position:static;opacity:1;min-width:0;width:100%;height:40px;margin:0;padding:0 8px!important;border-radius:12px;border:1px solid var(--ln);background:var(--bg2);color:var(--tx);font:inherit;font-weight:600;text-align:center;outline:0}#cpOv input:focus{border-color:var(--ac)}
 #cpOv .btn{margin-top:14px}
-.seg.sx.two::before{width:calc((100% - 9px)/2)}
+.seg.sx.two::before{width:calc((100% - 9px)/2)}.seg.sx.one::before{width:calc(100% - 6px)}
 .sw button.tk{opacity:.35;cursor:not-allowed}.sw button.tk::after{content:"✕";color:var(--k);font-size:14px;font-weight:700}
 #accMode{margin-top:10px}
 #accBody{display:grid;margin-top:8px}#accBody>.accp{grid-area:1/1;transition:opacity .2s}#accBody>.accp.off{visibility:hidden;opacity:0;pointer-events:none}
@@ -1210,12 +1210,12 @@ document.addEventListener('click',e=>{const t=e.target;let b;
 const stuDup=(n,ex)=>{const c=x=>key(x).replace(/\s+/g,' '),t=c(n);return allStu().some(a=>a[0]!==ex&&c(a[1])===t)};
 const subCurK=(k,ex)=>{if(SOUND)return null;const su=S.subs.filter(x=>x.k===k).sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));let used=S.ev.filter(e=>key(e.person)===k&&e.pay==='sub'&&e.id!==ex).reduce((a,e)=>a+subLsn(e),0)+woN(k);for(const x of su){if(used<x.total)return x;used-=x.total}return null};
 const subWord=k=>{const s0=S.subs.filter(x=>x.k===k);return s0.length&&s0.every(x=>x.cert)?'Сертификат':'Абонемент'};
-const certBadge=k=>{const c=(S.cert||[]).filter(x=>x.k===k);if(!c.length)return false;if(!SOUND&&S.subs.some(x=>x.k===k&&x.cert)){const cur=subCurK(k);return !!(cur&&cur.cert)}const d=c.reduce((a,x)=>x.date>a?x.date:a,'');return S.ev.filter(e=>!e.hh&&key(e.person)===k&&e.date>=d).length<2};
+const certBadge=k=>{const c=(S.cert||[]).filter(x=>x.k===k);if(!c.length)return false;if(SOUND)return c.some(x=>!S.ord.some(o=>o.usc===x.id));if(!SOUND&&S.subs.some(x=>x.k===k&&x.cert)){const cur=subCurK(k);return !!(cur&&cur.cert)}const d=c.reduce((a,x)=>x.date>a?x.date:a,'');return S.ev.filter(e=>!e.hh&&key(e.person)===k&&e.date>=d).length<2};
 const certPh=()=>{const l=[...(S.cert||[])].sort((a,b)=>String(a.id).localeCompare(String(b.id)));return l.length?'Последний использованный: '+l[l.length-1].num:'Номер сертификата'};
 const certTag=k=>certBadge(k)?'<i class="cbd">Сертификат</i>':'';
 let certSort='num';
 const certEnded=c=>{if(SOUND||!c.subId)return false;const o=stat(c.k),x=o.su.find(v=>v.id===c.subId);return !!x&&(subU(o)[x.id]||0)>=x.total};
-const certUsed=c=>c.subId&&!SOUND?certEnded(c):S.ev.filter(e=>!e.hh&&key(e.person)===c.k&&e.date>=c.date).length>=2;
+const certUsed=c=>SOUND?S.ord.some(o=>o.usc===c.id):c.subId?certEnded(c):S.ev.filter(e=>!e.hh&&key(e.person)===c.k&&e.date>=c.date).length>=2;
 const certDL=d=>{const p=String(d||'').split('-');return p.length===3?+p[2]+' '+MG[+p[1]-1]+' '+p[0]:''};
 const certRows=()=>{const l=[...(S.cert||[])].sort(certSort==='date'?(a,b)=>(b.date+b.id).localeCompare(a.date+a.id):(a,b)=>String(a.num).localeCompare(String(b.num),'ru',{numeric:true,sensitivity:'base'})||String(a.id).localeCompare(String(b.id)));return l.length?l.map(c=>`<div class="card" style="margin-top:0"><div class="chd" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0"><b>Сертификат: ${esc(c.num)}</b><span style="display:flex;align-items:center;gap:6px">${certUsed(c)?'<span class="cend">Использованный</span>':'<span class="cend on">Неиспользованный</span>'}<button type="button" class="cdel" data-certdel="${esc(c.id)}" aria-label="Удалить" title="Удалить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div><div style="padding:10px 0 0"><b>${esc(c.to)}</b></div><div class="crow cvr"><span>Дата</span><span>${certDL(c.date)}</span></div>${c.items&&c.items.length?`<div class="crow cvr"><span>Услуга</span><span>${certItNm(c.items)}</span></div><div class="crow cvr"><span>Количество × цена</span><span>${certItQ(c.items)}</span></div>${c.disc>0?`<div class="crow cvr"><span>Скидка ${c.disc}%</span><span>−${rub(Math.max(0,Math.round(((+c.gross>0?+c.gross:c.price/(1-c.disc/100))-c.price)*100)/100))}</span></div>`:''}`:''}<div class="crow ctot"><b>Итого</b><b>${rub(c.price)}</b></div></div>`).join(''):'<div class="empty" style="padding:10px 0 0">Пока нет оформленных сертификатов</div>'};
 let certIt=[],certXt=[],certXm=null;
@@ -2150,7 +2150,7 @@ function form(id,pre){
   <p class="err" id="fErr"></p>${SOUND?'':'<div class="svs">'}<button class="btn" id="fSave">Сохранить</button>${SOUND?'':'</div>'}`);
   const sync=()=>{$$('#fType button').forEach(b=>b.classList.toggle('on',b.dataset.v===type));$('#fWho').textContent=T[type].who};sync();
   let pay=e.pay||'cash',manual=!!e.pay;
-  let autoP=false,manP=false,priceHook=null,svcP=null,hRecalc=null,chkUp=()=>{};const upPay=()=>{if(SOUND)return;const k=key($('#fPerson').value),st=stat(k,id);if(!manual&&!id)pay=st.left>0?'sub':'cash';$$('#fPay button').forEach(b=>b.classList.toggle('on',b.dataset.p===pay));$('#fPay').dataset.i=pay==='sub'?1:0;{const cu=subCurK(k,id),ic=!!(cu&&cu.cert),sb=$('#fPay button[data-p=sub]');sb.textContent=ic?'Сертификат':'Абонемент';sb.style.setProperty('--c',ic?'#a855f7':'#f5a524')}const u=pay==='sub'?subUnit(k,id):null;$('#fPayH').textContent=st.total&&!(subCurK(k,id)||{}).cert&&subWord(k)!=='Сертификат'?`Осталось ${subN(st.left)} из ${st.total}`+(u!=null?` · ${rub(u)} за занятие`:''):'';const pi=$('#fOrdP'),keep=id&&e.pay==='sub'&&e.price!=null&&pay==='sub';if(pay==='sub'&&u!=null&&!manP&&!keep&&$('#fOrdS').value.trim()){pi.value=(subCurK(k,id)||{}).cert?Math.round(u*subLsn({start:ts,end:te,service:$('#fOrdS').value,person:$('#fPerson').value})*100)/100:u;autoP=true;if(chkUp)chkUp()}else if(pay!=='sub'&&autoP){pi.value=svcP??'';autoP=false;if(chkUp)chkUp()}if(priceHook)priceHook()};
+  let autoP=false,manP=false,priceHook=null,svcP=null,hRecalc=null,chkUp=()=>{},certUi=()=>{};const upPay=()=>{if(SOUND){certUi();return}const k=key($('#fPerson').value),st=stat(k,id);if(!manual&&!id)pay=st.left>0?'sub':'cash';$$('#fPay button').forEach(b=>b.classList.toggle('on',b.dataset.p===pay));$('#fPay').dataset.i=pay==='sub'?1:0;{const cu=subCurK(k,id),ic=!!(cu&&cu.cert),sb=$('#fPay button[data-p=sub]');sb.textContent=ic?'Сертификат':'Абонемент';sb.style.setProperty('--c',ic?'#a855f7':'#f5a524')}const u=pay==='sub'?subUnit(k,id):null;$('#fPayH').textContent=st.total&&!(subCurK(k,id)||{}).cert&&subWord(k)!=='Сертификат'?`Осталось ${subN(st.left)} из ${st.total}`+(u!=null?` · ${rub(u)} за занятие`:''):'';const pi=$('#fOrdP'),keep=id&&e.pay==='sub'&&e.price!=null&&pay==='sub';if(pay==='sub'&&u!=null&&!manP&&!keep&&$('#fOrdS').value.trim()){pi.value=(subCurK(k,id)||{}).cert?Math.round(u*subLsn({start:ts,end:te,service:$('#fOrdS').value,person:$('#fPerson').value})*100)/100:u;autoP=true;if(chkUp)chkUp()}else if(pay!=='sub'&&autoP){pi.value=svcP??'';autoP=false;if(chkUp)chkUp()}if(priceHook)priceHook()};
   if(!SOUND)$('#fPay').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;pay=b.dataset.p;manual=true;upPay()};const sg=$('#fSug'),setSg=o=>{sg.classList.toggle('on',o);$('#sheetBody').classList.toggle('sgo',o)},hideSg=()=>setSg(false);
   $('#fPerson').oninput=()=>{upPay();const v=key($('#fPerson').value),m=v?allStu().filter(a=>a[0].startsWith(v)&&a[0]!==v).slice(0,6):[];sg.innerHTML=m.map(a=>`<div data-sg="${esc(a[1])}">${esc(a[1])}</div>`).join('');setSg(m.length>0)};
   $('#fPerson').onblur=()=>setTimeout(hideSg,200);
@@ -2199,12 +2199,15 @@ function form(id,pre){
   $('#tpin').onclick=$('#tpw').onclick=tclick;
   $('#tpop').onclick=ev=>{if(ev.target.id==='tpop')closeT()};
   $('#fS').onclick=()=>openT('s');$('#fE').onclick=()=>openT('e');
-  let fst='unpaid',fstT=false;
+  let fst='unpaid',fstT=false,fcert=null,fstP='unpaid';
   let xcL=[],ordL=[];const xcSum=()=>xcL.reduce((a,v)=>a+v.price*v.q,0),ordSum=()=>ordL.reduce((a,v)=>a+v.p,0);let xcUp=()=>{},xcFlush=()=>'';
   const xPend=()=>{const s0=$('#fXcS'),q0=$('#fXcQ');if(!s0||!q0||q0.value.trim()==='')return null;const x=xLook(s0.value);return x?(x.h?{name:x.name,price:Math.max(0,Math.round(+q0.value)||0),q:1}:{name:x.name,price:x.price,q:Math.min(999,Math.max(1,Math.round(+q0.value)||1))}):null};
   const ordMain=()=>{const c=$('#fOrdP');return ordSum()+(c&&$('#fOrdS').value.trim()?Math.max(0,+c.value||0):0)},ordExtra=()=>{const p=xPend();return xcSum()+(p?p.price*p.q:0)},ordTot=()=>ordMain()+ordExtra();
   const disc=()=>{const d=$('#fChD');return d?Math.min(100,Math.max(0,+d.value||0)):0},discAmt=()=>Math.round(ordTot()*disc()/100),netTot=()=>ordTot()-discAmt();
-  {const stUi=()=>{if(SOUND){$$('#fSt button').forEach(b=>b.classList.toggle('on',b.dataset.fs===fst));$('#fSt').dataset.i=Object.keys(ST).indexOf(fst)}chkUp()};if(SOUND)$('#fSt').onclick=ev=>{const b=ev.target.closest('[data-fs]');if(!b)return;fst=b.dataset.fs;fstT=true;stUi()};
+  {const certA=()=>{const pe=$('#fPerson');if(!SOUND||!pe)return null;const k=key(pe.value);if(!k)return null;return(S.cert||[]).filter(c=>c.k===k&&(!S.ord.some(o=>o.usc===c.id)||S.ord.some(o=>o.usc===c.id&&o.evId===id))).sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id))[0]||null};
+    const cUi=()=>{const c=certA(),sg=$('#fSt');fcert=c;if(c){if(!sg.dataset.cm){sg.dataset.cm='1';sg.classList.add('one');sg.innerHTML='<button type="button" class="on" data-fs="cert" style="--c:#a855f7">Сертификат</button>'}sg.dataset.i=0;if(fst!=='cert'){fstP=fst;fst='cert'}}else if(sg.dataset.cm){delete sg.dataset.cm;sg.classList.remove('one');sg.innerHTML=Object.keys(ST).map(x=>`<button type="button" data-fs="${x}" style="--c:${ST[x].c}">${ST[x].n}</button>`).join('');if(fst==='cert')fst=fstP||'unpaid'}};
+    certUi=()=>{cUi();stUi()};
+    const stUi=()=>{if(SOUND){cUi();$$('#fSt button').forEach(b=>b.classList.toggle('on',b.dataset.fs===fst));$('#fSt').dataset.i=Object.keys(ST).indexOf(fst)}chkUp()};if(SOUND)$('#fSt').onclick=ev=>{const b=ev.target.closest('[data-fs]');if(!b||b.dataset.fs==='cert')return;fst=b.dataset.fs;fstT=true;stUi()};
     $('#fOrdP').oninput=$('#fOrdS').oninput=$('#fChD').oninput=$('#fOrdPd').oninput=stUi;stUi();xcUp=stUi}
   {const si=$('#fOrdS'),pi=$('#fOrdP'),sg2=$('#fOrdSug');
     if(pre&&pre.os!=null){si.value=pre.os;pi.value=pre.op||''}
@@ -2252,7 +2255,7 @@ function form(id,pre){
         const lm=mn.pop();if(lm){$('#fOrdS').value=lm.s;$('#fOrdP').value=lm.p||''}mn.forEach(v=>ordL.push(v));
         if(dc>0)$('#fChD').value=dc;
         if(SOUND){fst=P>=T&&T>0?'paid':P>0?'part':'unpaid';if(fst==='part')$('#fOrdPd').value=P}
-        rl()}}
+        rl();certUi()}}
   }
   $('#fSave').onclick=()=>{
     const n={id:id||String(Date.now()),type,person:$('#fPerson').value.trim(),date:dval,start:ts,end:te,note:$('#fNote').value.trim()};
@@ -2285,11 +2288,11 @@ function form(id,pre){
     if(SOUND){const oldO=S.ord.filter(o=>o.evId===n.id),oldK=[...new Set(oldO.map(o=>o.k).filter(Boolean))];if(oldO.length)S.ord=S.ord.filter(o=>o.evId!==n.id);
       const k=hh?'':key(n.person);
       if(it.length){
-        const o={id:oldO.length?oldO[0].id:String(Date.now()+1),k,service:it.map(r=>r.n).join(', '),price:net,date:n.date,evId:n.id,st:fst,it};
+        const o={id:oldO.length?oldO[0].id:String(Date.now()+1),k,service:it.map(r=>r.n).join(', '),price:fst==='cert'&&fcert?0:net,date:n.date,evId:n.id,st:fst==='cert'?'paid':fst,it};if(fst==='cert'&&fcert)o.usc=fcert.id;
         if(hh)o.hh=1;if(oq&&it.length===1)o.q=oq;if(pct>0)o.dc=pct;
         if(fst==='part')o.paid=Math.min(Math.max(0,+$('#fOrdPd').value||0),o.price);
         S.ord.push(o);
-        if(!hh){S.st[k]=fst;fixSt(k)}}
+        if(!hh){if(fst!=='cert')S.st[k]=fst;fixSt(k)}}
       oldK.forEach(x=>{if(x!==k)fixSt(x)})}
     S.ev=S.ev.filter(x=>x.id!==n.id);S.ev.push(n);save();cur=pd(n.date);closeAll();render();
   };
