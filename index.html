@@ -652,6 +652,8 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 #pplSheet .stsr{display:flex;align-items:center;gap:10px;margin:0 0 12px}#pplSheet .stsr input{flex:1 1 0;min-width:0}#pplSheet .stsr .btn{flex:none;width:auto;margin:0;padding:0 16px;height:48px;white-space:nowrap}
 .ev span.t,.ev span.l{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev span.t{opacity:.8}.ev span.l{font-weight:600;opacity:1}
 .ev.nr{padding:3px 4px 3px 3px;font-size:9px;border-left-width:3px}.ev.nr b{font-size:10px}
+@media (min-width:900px){.ev{padding:7px 12px;font-size:13px;border-radius:11px}.ev b{font-size:14.5px;margin-bottom:1px}.ev span.t,.ev span.l{display:inline;font-size:13px}.ev span.t{opacity:.85}.ev span.l::before{content:' · ';font-weight:400;opacity:.7}}
+@media (min-width:900px){.ev{white-space:nowrap;text-overflow:ellipsis}.ev s{text-decoration:none}.col{container-type:inline-size}}@container (max-width:200px){.ev s{display:none}}
 </style>
 </head>
 <body>
@@ -1635,7 +1637,7 @@ function render(){_ca=null;
   const rul=[...Array(24-S0)].map((_,i)=>`<div>${pad(S0+i)}:00</div>`).join('');
   const nowM=new Date().getHours()*60+new Date().getMinutes();
   const rpL=rpPh();
-  const nr=view!=='day'&&nd>=5,cols=days.map(d=>{const items=evOn(d).map(e=>`<div class="ev ${e.type}${e.own?'':' oth'}${nr?' nr':''}" title="${esc(e.owner)}" data-id="${e.id}" style="--rec:${e.col};--les:${e.col};top:${(e.start-S0*60)/60*H}px;height:${Math.max((e.end-e.start)/60*H-2,22)}px"><b>${esc(e.person)}</b><span class="t">${nr?hm(e.start):hm(e.start)+'–'+hm(e.end)}</span>${(lb=>lb[0]?'<span class="l"'+(lb[1]?' style="color:'+lb[1]+'"':'')+'>'+esc(nr&&LBS[lb[0]]||lb[0])+'</span>':'')(evLb(e))}</div>`).join('');
+  const nr=view!=='day'&&nd>=5&&innerWidth<900,cols=days.map(d=>{const items=evOn(d).map(e=>`<div class="ev ${e.type}${e.own?'':' oth'}${nr?' nr':''}" title="${esc(e.owner)}" data-id="${e.id}" style="--rec:${e.col};--les:${e.col};top:${(e.start-S0*60)/60*H}px;height:${Math.max((e.end-e.start)/60*H-2,22)}px"><b>${esc(e.person)}</b><span class="t">${nr?hm(e.start):hm(e.start)+'<s>–'+hm(e.end)+'</s>'}</span>${(lb=>lb[0]?'<span class="l"'+(lb[1]?' style="color:'+lb[1]+'"':'')+'>'+esc(nr&&LBS[lb[0]]||lb[0])+'</span>':'')(evLb(e))}</div>`).join('');
     const nl=iso(d)===td&&nowM>=S0*60?`<div class="now" style="top:${(nowM-S0*60)/60*H}px"></div>`:'';
     const phs=rpL.filter(o=>o.date===iso(d)&&(filt==='all'||filt==='lesson')&&!calAll().some(x=>x.date===o.date&&x.start<o.t.end&&o.t.start<x.end)).map(o=>`<div class="ph" data-ph="${esc(o.k)}" title="Повторное занятие" style="--les:${myCal()};top:${(o.t.start-S0*60)/60*H}px;height:${Math.max((o.t.end-o.t.start)/60*H-2,22)}px"><b>${esc(o.nm)}</b><span>повтор</span></div>`).join('');
     return `<div class="col${iso(d)===td?' today':''}" data-date="${iso(d)}">${items}${phs}${nl}</div>`}).join('');
