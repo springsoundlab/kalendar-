@@ -640,6 +640,8 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 .stmeta .stfw{flex:none;position:relative}.stmeta .stfw .sfb{width:auto}
 .stmeta .sfp{display:inline}
 .stmeta .stfw .vmenu{left:auto;right:0}
+.stmeta .stfw.sts{display:block}
+.stmeta .sts .vmenu{left:0;right:auto}
 </style>
 </head>
 <body>
@@ -1891,7 +1893,7 @@ function people(){
     $('#scrim').addEventListener('click',()=>el.classList.remove('on'));
     new MutationObserver(()=>{if(!$('#sheet').classList.contains('on')&&el.classList.contains('on')&&$('#stuList')){$('#stuList').innerHTML=stuRows();cakeSync()}}).observe($('#sheet'),{attributes:true,attributeFilter:['class']});
   }
-  el.innerHTML=`<div class="grab"></div><button class="ib mbtn" data-menu aria-label="Меню"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`+XB+`<h3>${W.pl}</h3><div class="sth" style="display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:12px"><div class="stbar stbm">${stFilter()}<button class="btn" data-addstu style="width:auto;margin:0;padding:10px 16px">${W.add}</button></div></div><input id="stuQ" placeholder="${W.srch}" value="${esc(stuQv)}" style="margin:0 0 12px">${stChips()}<div class="stmeta"><button type="button" class="sfb stml" data-sort><span class="ssl">${SS[ssK()]}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${SOUND?'':stBFilter()}</div><div class="stbl"><div class="srow h${SOUND?' sd':''}"><span>${W.h1}</span><span>${W.h2}</span><span>${W.h3}</span><span>${W.h4}</span><span>Последнее</span><span>Статус</span>${SOUND?'<span>Долг</span>':''}<span class="hdel">Удалить</span></div><div id="stuList">${stuRows()}</div></div>`;
+  el.innerHTML=`<div class="grab"></div><button class="ib mbtn" data-menu aria-label="Меню"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`+XB+`<h3>${W.pl}</h3><div class="sth" style="display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:12px"><div class="stbar stbm">${stFilter()}<button class="btn" data-addstu style="width:auto;margin:0;padding:10px 16px">${W.add}</button></div></div><input id="stuQ" placeholder="${W.srch}" value="${esc(stuQv)}" style="margin:0 0 12px">${stChips()}<div class="stmeta">${stSortF()}${SOUND?'':stBFilter()}</div><div class="stbl"><div class="srow h${SOUND?' sd':''}"><span>${W.h1}</span><span>${W.h2}</span><span>${W.h3}</span><span>${W.h4}</span><span>Последнее</span><span>Статус</span>${SOUND?'<span>Долг</span>':''}<span class="hdel">Удалить</span></div><div id="stuList">${stuRows()}</div></div>`;
   {const a=el.querySelector('.stc.on');if(a)a.parentNode.scrollLeft=Math.max(0,a.offsetLeft-16)}
   cakeSync();
   $('#scrim').classList.add('blur');
