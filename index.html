@@ -654,6 +654,19 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 .ev.nr{padding:3px 4px 3px 3px;font-size:9px;border-left-width:3px}.ev.nr b{font-size:10px}
 @media (min-width:900px){.ev{padding:7px 12px;font-size:13px;border-radius:11px}.ev b{font-size:14.5px;margin-bottom:1px}.ev span.t,.ev span.l{display:inline;font-size:13px}.ev span.t{opacity:.85}.ev span.l::before{content:' · ';font-weight:400;opacity:.7}}
 @media (min-width:900px){.ev{white-space:nowrap;text-overflow:ellipsis}.ev s{text-decoration:none}.col{container-type:inline-size}}@container (max-width:200px){.ev s{display:none}}
+/* Календарь: современный вид (без рамки, мягкие записи) */
+#main:has(>.wh){border:0;border-radius:0;margin:0 16px 16px;overflow-x:hidden}
+@media (max-width:899px){#main:has(>.wh){margin:-6px 0 0}}
+.col.today{background-color:rgba(var(--acr),.05)}
+#main:not(:has(>.wh)) .col.today{background-color:transparent}
+.col{border-left-color:color-mix(in srgb,var(--ln) 35%,transparent);background-image:linear-gradient(color-mix(in srgb,var(--ln) 55%,transparent) 1px,transparent 1px)}
+#main .col:last-child{border-right:0}
+.wh div{border-left-color:color-mix(in srgb,var(--ln) 35%,transparent)}
+.ev.rec{background:color-mix(in srgb,var(--rec) 22%,var(--bg));box-shadow:none;border-left:3px solid var(--rec)}
+.ev.lesson{background:color-mix(in srgb,var(--les) 22%,var(--bg));box-shadow:none;border-left:3px solid var(--les)}
+.ev.nr{border-left-width:3px}
+.now{height:2px;border-radius:2px}.now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#f33}
+.ev s{text-decoration:none}
 </style>
 </head>
 <body>
