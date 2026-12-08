@@ -2299,7 +2299,7 @@ function slideSwap(run,dir,withId,out){const sh=$('#sheet'),ob=$('#sheetBody'),c
   setTimeout(done,450)}
 /* окна поверх аналитики: аналитика остаётся под ними на месте, новое окно выезжает снизу */
 let anPark=null;
-const anNewTop=()=>{const n=document.createElement('div');n.className='sheet up';n.id='sheet';n.innerHTML='<div class="grab"></div><div id="sheetBody"></div>';return n};
+const anNewTop=()=>{const n=document.createElement('div');n.className='sheet';n.id='sheet';n.innerHTML='<div class="grab"></div><div id="sheetBody"></div>';return n};
 const anParkNow=()=>{const sh=$('#sheet');
   if(anPark){const t=sh.querySelector('.amlist')?sh:null;if(t){const n=anNewTop();t.id='sheetX';$('#sheetBody').id='sheetBodyX';t.after(n);t.remove();sheetDrag(n,closeAll);hdWatch($('#sheetBody'))}return}
   if(!(sh.classList.contains('on')&&sh.classList.contains('an')))return;
@@ -2515,7 +2515,7 @@ document.addEventListener('click',e=>{
   if(q('[data-cfmyes]')&&cfmCb){const f=cfmCb;cfmCb=null;$('#cfm').classList.remove('on');f();return}
   if(q('[data-cfmyes]')){const k=delK;delK=null;$('#cfm').classList.remove('on');if(k){if(!Array.isArray(S.dl))S.dl=[];S.dl.push({k,name:(allStu().find(a=>a[0]===k)||[k,k])[1],date:iso(new Date())});S.stu=S.stu.filter(x=>key(x.name)!==k);S.ev=S.ev.filter(e=>key(e.person)!==k);S.subs=S.subs.filter(x=>x.k!==k);S.cert=(S.cert||[]).filter(x=>x.k!==k);S.ord=S.ord.filter(x=>x.k!==k);S.cx=(S.cx||[]).filter(x=>x.k!==k);delete S.st[k];delete S.det[k];save();const l=$('#stuList');if(l)l.innerHTML=stuRows();render();toast(SOUND?'Клиент удалён':'Ученик удалён')}return}
   if(b=q('[data-amcopy]')){const t=b.dataset.amcopy;try{navigator.clipboard.writeText(t).then(()=>toast('Текст скопирован'),()=>toast('Не удалось скопировать'))}catch(e){toast('Не удалось скопировать')}return}
-  if(b=q('[data-amlist]')){anParkNow();amListOpen(b.dataset.amlist);return}
+  if(b=q('[data-amlist]')){anParkNow();$('#sheet').classList.add('up');amListOpen(b.dataset.amlist);return}
   if(b=q('[data-stu]')){anParkNow();stuK=b.dataset.stu;subOpen=false;if(matchMedia('(min-width:900px)').matches)stuNext=true;else fullNext=true;return sheet(stuHtml())}
   if(q('[data-addstu]')){tallNext=true;return sheet('<h3>'+W.newT+'</h3><label>Имя</label><input id="newStu" placeholder="'+W.newP+'"><button class="btn" id="saveStu">Добавить</button>')}
   if(q('#saveStu')){const inp=$('#newStu'),n=inp.value.trim();if(n&&stuDup(n)){toast(stuDupMsg());inp.focus();inp.select();return}if(n)S.stu.push({id:String(Date.now()),name:n});save();closeAll();return render()}
