@@ -1721,7 +1721,7 @@ function amAtt(){const td=iso(new Date()),ago=dt=>Math.round((new Date(td+'T00:0
     if(id.length)L.push({id:'idle',ic:'↺',c:'#4d7cff',t:'Не ходят 30+ дней',s:id.length+' '+pl(id.length,['ученик','ученика','учеников'])+' · статус «Активный»',b:'Вернуть',h:'Не ходят 30+ дней',rows:id.map(o=>({k:o.k,n:o.n,s:'Последнее занятие '+dshort(o.d)+' · '+o.a+' дн. назад'}))});
   }
   return L}
-function amListOpen(id){const o=amAtt().find(x=>x.id===id);if(!o)return;sheet('<h3>'+esc(o.h)+'</h3><div class="amlist">'+o.rows.map(r=>'<div class="aml" data-stu="'+esc(r.k)+'" role="button" tabindex="0"><div><b>'+esc(r.n)+'</b><small>'+esc(r.s)+'</small></div>'+(r.cp?'<button type="button" class="amcp" data-amcopy="'+esc(r.cp)+'">Скопировать</button>':'')+'</div>').join('')+'</div>')}
+function amListOpen(id){const o=amAtt().find(x=>x.id===id);if(!o)return;fullNext=true;tallNext=true;sheet('<h3>'+esc(o.h)+'</h3><div class="amlist">'+o.rows.map(r=>'<div class="aml" data-stu="'+esc(r.k)+'" role="button" tabindex="0"><div><b>'+esc(r.n)+'</b><small>'+esc(r.s)+'</small></div>'+(r.cp?'<button type="button" class="amcp" data-amcopy="'+esc(r.cp)+'">Скопировать</button>':'')+'</div>').join('')+'</div>')}
 function anBento(d){window.__anD=d;
   const FN=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'],FA=['понедельник','вторник','среду','четверг','пятницу','субботу','воскресенье'];
   const bk=d.bk,n=bk.length,sp=(v,col,id,h)=>{h=h||46;const m=Math.max(...v),k=Math.min(...v),w=200;if(v.length<2||m<=0)return `<div class="bsp" style="height:${h}px"></div>`;const pts=smP(v.map((x,i)=>[i*w/(v.length-1),h-4-(h-8)*(x-k)/((m-k)||1)]));return `<svg class="bsp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="color:${col};height:${h}px" aria-hidden="true"><defs><linearGradient id="bg${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M0,${h} L${pts.slice(1)} L${w},${h} Z" fill="url(#bg${id})"/><path d="${pts}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
@@ -2296,9 +2296,12 @@ function slideSwap(run,dir,withId,out){const sh=$('#sheet'),ob=$('#sheetBody'),c
   nb.animate([{transform:'translateX('+(fx>0?'calc(100% + 40px)':'calc(-100% - 40px)')+')',boxShadow:cv+','+(-sx)+'px 0 28px -10px rgba(0,0,0,.18)'},{transform:'none',boxShadow:cv+','+(-sx)+'px 0 28px -10px rgba(0,0,0,0)'}],{duration:300,easing:ea}).onfinish=done;
   if(nh){const W=nb.offsetWidth+40;nh.animate([{transform:'translateX('+(-fx*W)+'px)'},{transform:'none'}],{duration:300,easing:ea})}
   setTimeout(done,450)}
-const closeAll=()=>{svcHide();detHide();certDetHide();anSetHide();sortHide();bdHide();if(sd)sdRevert();setH=0;document.body.classList.remove('dtop');$('#scrim').classList.remove('blur','soft');$('#sheet').classList.remove('on');$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')};
+let anRet=null;const anSnap=()=>{const sh=$('#sheet');if(sh.classList.contains('on')&&sh.classList.contains('an'))anRet={an:{...an},a:sh.scrollTop,b:$('#sheetBody').scrollTop,c:(document.querySelector('.ad')||{}).scrollTop||0}};
+const closeAll=()=>{anRet=null;svcHide();detHide();certDetHide();anSetHide();sortHide();bdHide();if(sd)sdRevert();setH=0;document.body.classList.remove('dtop');$('#scrim').classList.remove('blur','soft');$('#sheet').classList.remove('on');$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')};
+const anRestore=r=>{an=r.an;fullNext=true;sheet(anSh());$('#sheet').classList.add('an');anWeek();const f=()=>{$('#sheet').scrollTop=r.a;$('#sheetBody').scrollTop=r.b;const e=document.querySelector('.ad');if(e)e.scrollTop=r.c};f();requestAnimationFrame(f)};
+const closeUser=()=>{const r=anRet;closeAll();if(r)anRestore(r)};
 const openDrawer=()=>{const pp=$('#pplSheet');if(matchMedia('(max-width:899px)').matches&&($('#sheet').classList.contains('on')||(pp&&pp.classList.contains('on'))))document.body.classList.add('dtop');$('#drawer').classList.add('on');$('#scrim').classList.add('on')};
-const closeDrawer=()=>{if(document.body.classList.contains('dtop')){document.body.classList.remove('dtop');$('#drawer').classList.remove('on')}else closeAll()};
+const closeDrawer=()=>{if(document.body.classList.contains('dtop')){document.body.classList.remove('dtop');$('#drawer').classList.remove('on')}else closeUser()};
 $('#scrim').addEventListener('click',e=>{if(document.body.classList.contains('dtop')){e.stopImmediatePropagation();closeDrawer()}},true);
 let toastT;const toast=t=>{let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=t;void el.offsetWidth;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)};
 
@@ -2498,14 +2501,14 @@ document.addEventListener('click',e=>{
   if(q('[data-menu]')){openDrawer();return}
   if(q('[data-histopen]')){histSet(!histOpen);return}
   if(q('[data-itopen]')){const r=q('[data-itopen]'),id=r.dataset.itopen,w=r.nextElementSibling,o=!r.classList.contains('open');r.classList.toggle('open',o);if(w)w.classList.toggle('open',o);if(id){if(o)itOpen.add(id);else itOpen.delete(id)}histFit();return}
-  if(q('.xbtn')){closeAll();return}
+  if(q('.xbtn')){closeUser();return}
   if(b=q('[data-delstu]')){delK=b.dataset.delstu;const nm=(allStu().find(a=>a[0]===delK)||[delK,delK])[1];{const yb=$('#cfm [data-cfmyes]'),nb=$('#cfm [data-cfmno]');cfmNo=null;if(yb){yb.textContent='Да, удалить';yb.style.background='#f33';yb.style.color='#fff'}if(nb)nb.textContent='Нет'}$('#cfmT').textContent=SOUND?'Удалить клиента?':'Удалить ученика?';$('#cfmM').textContent='«'+nm+'» будет удалён'+(SOUND?' вместе с записями в календаре и заказами.':' вместе с занятиями в календаре и абонементами.')+' Это действие нельзя отменить.';$('#cfm').classList.add('on');return}
   if(q('[data-cfmno]')||t.id==='cfm'){const g=q('[data-cfmno]')&&cfmNo;cfmCb=null;cfmNo=null;$('#cfm').classList.remove('on');if(g)g();return}
   if(q('[data-cfmyes]')&&cfmCb){const f=cfmCb;cfmCb=null;$('#cfm').classList.remove('on');f();return}
   if(q('[data-cfmyes]')){const k=delK;delK=null;$('#cfm').classList.remove('on');if(k){if(!Array.isArray(S.dl))S.dl=[];S.dl.push({k,name:(allStu().find(a=>a[0]===k)||[k,k])[1],date:iso(new Date())});S.stu=S.stu.filter(x=>key(x.name)!==k);S.ev=S.ev.filter(e=>key(e.person)!==k);S.subs=S.subs.filter(x=>x.k!==k);S.cert=(S.cert||[]).filter(x=>x.k!==k);S.ord=S.ord.filter(x=>x.k!==k);S.cx=(S.cx||[]).filter(x=>x.k!==k);delete S.st[k];delete S.det[k];save();const l=$('#stuList');if(l)l.innerHTML=stuRows();render();toast(SOUND?'Клиент удалён':'Ученик удалён')}return}
   if(b=q('[data-amcopy]')){const t=b.dataset.amcopy;try{navigator.clipboard.writeText(t).then(()=>toast('Текст скопирован'),()=>toast('Не удалось скопировать'))}catch(e){toast('Не удалось скопировать')}return}
-  if(b=q('[data-amlist]')){amListOpen(b.dataset.amlist);return}
-  if(b=q('[data-stu]')){stuK=b.dataset.stu;subOpen=false;if(matchMedia('(min-width:900px)').matches)stuNext=true;else fullNext=true;return sheet(stuHtml())}
+  if(b=q('[data-amlist]')){anSnap();amListOpen(b.dataset.amlist);return}
+  if(b=q('[data-stu]')){anSnap();stuK=b.dataset.stu;subOpen=false;if(matchMedia('(min-width:900px)').matches)stuNext=true;else fullNext=true;return sheet(stuHtml())}
   if(q('[data-addstu]')){tallNext=true;return sheet('<h3>'+W.newT+'</h3><label>Имя</label><input id="newStu" placeholder="'+W.newP+'"><button class="btn" id="saveStu">Добавить</button>')}
   if(q('#saveStu')){const inp=$('#newStu'),n=inp.value.trim();if(n&&stuDup(n)){toast(stuDupMsg());inp.focus();inp.select();return}if(n)S.stu.push({id:String(Date.now()),name:n});save();closeAll();return render()}
   if(q('[data-debtopen]')){debtSet(!debtOpen);return}
@@ -2683,7 +2686,7 @@ function sheetDrag(el,onClose){
   }
   el.addEventListener('touchend',end,{passive:true});el.addEventListener('touchcancel',end,{passive:true});
 }
-sheetDrag($('#sheet'),closeAll);
+sheetDrag($('#sheet'),closeUser);
 
 /* PWA: icon, manifest, install */
 (function(){
