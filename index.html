@@ -681,6 +681,7 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 .bn0.ah-hero .amhero,.bn0.ah-dyn .amdyn,.bn0.ah-cnt .amt-cnt,.bn0.av.ah-avg .amt-avg,.bn0:not(.av).ah-rate .amt-avg,.bn0.ah-hrs .amt-hrs,.bn0.ah-act .amt-act,.bn0.ah-gau .bgoal,.bn0.ah-ex .amatt,.bn0.ah-sub .amsb,.bn0.ah-pay .ampm,.bn0.ah-cli .amst2,.bn0.ah-cli .amcl,.bn0.ah-str .amss,.bn0.ah-cost .amav,.bn0.ah-dc .amdc,.bn0.ah-heat .amht,.bn0.ah-svc .amsv,.bn0.ah-top .amtc,.bn0.ah-cert .amcs{display:none!important}
 }
 .amlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}.aml{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border-radius:16px;padding:12px 14px;cursor:pointer}.aml b{display:block}.aml small{display:block;color:var(--tx2);font-size:12px;margin-top:2px}.amcp{border:0;background:var(--tx);color:var(--bg);font:700 12px inherit;font-family:inherit;border-radius:12px;padding:7px 12px;flex:none;cursor:pointer}
+@media (max-width:899px){.sheet.full.up{height:100%!important;max-height:none!important}.sheet.full.up{transform:translateY(105%)}.sheet.full.up.on{transform:none}}
 </style>
 </head>
 <body>
@@ -2296,12 +2297,19 @@ function slideSwap(run,dir,withId,out){const sh=$('#sheet'),ob=$('#sheetBody'),c
   nb.animate([{transform:'translateX('+(fx>0?'calc(100% + 40px)':'calc(-100% - 40px)')+')',boxShadow:cv+','+(-sx)+'px 0 28px -10px rgba(0,0,0,.18)'},{transform:'none',boxShadow:cv+','+(-sx)+'px 0 28px -10px rgba(0,0,0,0)'}],{duration:300,easing:ea}).onfinish=done;
   if(nh){const W=nb.offsetWidth+40;nh.animate([{transform:'translateX('+(-fx*W)+'px)'},{transform:'none'}],{duration:300,easing:ea})}
   setTimeout(done,450)}
-let anRet=null;const anSnap=()=>{const sh=$('#sheet');if(sh.classList.contains('on')&&sh.classList.contains('an'))anRet={an:{...an},a:sh.scrollTop,b:$('#sheetBody').scrollTop,c:(document.querySelector('.ad')||{}).scrollTop||0}};
-const closeAll=()=>{anRet=null;svcHide();detHide();certDetHide();anSetHide();sortHide();bdHide();if(sd)sdRevert();setH=0;document.body.classList.remove('dtop');$('#scrim').classList.remove('blur','soft');$('#sheet').classList.remove('on');$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')};
-const anRestore=r=>{an=r.an;fullNext=true;sheet(anSh());$('#sheet').classList.add('an');anWeek();const f=()=>{$('#sheet').scrollTop=r.a;$('#sheetBody').scrollTop=r.b;const e=document.querySelector('.ad');if(e)e.scrollTop=r.c};f();requestAnimationFrame(f)};
-const closeUser=()=>{const r=anRet;closeAll();if(r)anRestore(r)};
+/* окна поверх аналитики: аналитика остаётся под ними на месте, новое окно выезжает снизу */
+let anPark=null;
+const anNewTop=()=>{const n=document.createElement('div');n.className='sheet up';n.id='sheet';n.innerHTML='<div class="grab"></div><div id="sheetBody"></div>';return n};
+const anParkNow=()=>{const sh=$('#sheet');
+  if(anPark){const t=sh.querySelector('.amlist')?sh:null;if(t){const n=anNewTop();t.id='sheetX';$('#sheetBody').id='sheetBodyX';t.after(n);t.remove();sheetDrag(n,closeAll);hdWatch($('#sheetBody'))}return}
+  if(!(sh.classList.contains('on')&&sh.classList.contains('an')))return;
+  const bd=$('#sheetBody'),n=anNewTop();anPark={sh,bd,an:{...an}};sh.id='sheetP';bd.id='sheetBodyP';sh.after(n);sheetDrag(n,closeAll);hdWatch($('#sheetBody'))};
+const anUnpark=()=>{const P=anPark;anPark=null;const t=$('#sheet'),tb=$('#sheetBody');svcHide();detHide();certDetHide();anSetHide();sortHide();bdHide();if(sd)sdRevert();setH=0;
+  t.id='sheetX';tb.id='sheetBodyX';P.sh.id='sheet';P.bd.id='sheetBody';t.classList.remove('on');$('#scrim').classList.remove('soft');$('#scrim').classList.add('blur','on');
+  an=P.an;const y=P.sh.scrollTop;P.bd.innerHTML=anSh();anWeek();P.sh.scrollTop=y;setTimeout(()=>t.remove(),450)};
+const closeAll=()=>{if(anPark){anUnpark();return}svcHide();detHide();certDetHide();anSetHide();sortHide();bdHide();if(sd)sdRevert();setH=0;document.body.classList.remove('dtop');$('#scrim').classList.remove('blur','soft');$('#sheet').classList.remove('on');$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')};
 const openDrawer=()=>{const pp=$('#pplSheet');if(matchMedia('(max-width:899px)').matches&&($('#sheet').classList.contains('on')||(pp&&pp.classList.contains('on'))))document.body.classList.add('dtop');$('#drawer').classList.add('on');$('#scrim').classList.add('on')};
-const closeDrawer=()=>{if(document.body.classList.contains('dtop')){document.body.classList.remove('dtop');$('#drawer').classList.remove('on')}else closeUser()};
+const closeDrawer=()=>{if(document.body.classList.contains('dtop')){document.body.classList.remove('dtop');$('#drawer').classList.remove('on')}else closeAll()};
 $('#scrim').addEventListener('click',e=>{if(document.body.classList.contains('dtop')){e.stopImmediatePropagation();closeDrawer()}},true);
 let toastT;const toast=t=>{let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=t;void el.offsetWidth;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)};
 
@@ -2501,14 +2509,14 @@ document.addEventListener('click',e=>{
   if(q('[data-menu]')){openDrawer();return}
   if(q('[data-histopen]')){histSet(!histOpen);return}
   if(q('[data-itopen]')){const r=q('[data-itopen]'),id=r.dataset.itopen,w=r.nextElementSibling,o=!r.classList.contains('open');r.classList.toggle('open',o);if(w)w.classList.toggle('open',o);if(id){if(o)itOpen.add(id);else itOpen.delete(id)}histFit();return}
-  if(q('.xbtn')){closeUser();return}
+  if(q('.xbtn')){closeAll();return}
   if(b=q('[data-delstu]')){delK=b.dataset.delstu;const nm=(allStu().find(a=>a[0]===delK)||[delK,delK])[1];{const yb=$('#cfm [data-cfmyes]'),nb=$('#cfm [data-cfmno]');cfmNo=null;if(yb){yb.textContent='Да, удалить';yb.style.background='#f33';yb.style.color='#fff'}if(nb)nb.textContent='Нет'}$('#cfmT').textContent=SOUND?'Удалить клиента?':'Удалить ученика?';$('#cfmM').textContent='«'+nm+'» будет удалён'+(SOUND?' вместе с записями в календаре и заказами.':' вместе с занятиями в календаре и абонементами.')+' Это действие нельзя отменить.';$('#cfm').classList.add('on');return}
   if(q('[data-cfmno]')||t.id==='cfm'){const g=q('[data-cfmno]')&&cfmNo;cfmCb=null;cfmNo=null;$('#cfm').classList.remove('on');if(g)g();return}
   if(q('[data-cfmyes]')&&cfmCb){const f=cfmCb;cfmCb=null;$('#cfm').classList.remove('on');f();return}
   if(q('[data-cfmyes]')){const k=delK;delK=null;$('#cfm').classList.remove('on');if(k){if(!Array.isArray(S.dl))S.dl=[];S.dl.push({k,name:(allStu().find(a=>a[0]===k)||[k,k])[1],date:iso(new Date())});S.stu=S.stu.filter(x=>key(x.name)!==k);S.ev=S.ev.filter(e=>key(e.person)!==k);S.subs=S.subs.filter(x=>x.k!==k);S.cert=(S.cert||[]).filter(x=>x.k!==k);S.ord=S.ord.filter(x=>x.k!==k);S.cx=(S.cx||[]).filter(x=>x.k!==k);delete S.st[k];delete S.det[k];save();const l=$('#stuList');if(l)l.innerHTML=stuRows();render();toast(SOUND?'Клиент удалён':'Ученик удалён')}return}
   if(b=q('[data-amcopy]')){const t=b.dataset.amcopy;try{navigator.clipboard.writeText(t).then(()=>toast('Текст скопирован'),()=>toast('Не удалось скопировать'))}catch(e){toast('Не удалось скопировать')}return}
-  if(b=q('[data-amlist]')){anSnap();amListOpen(b.dataset.amlist);return}
-  if(b=q('[data-stu]')){anSnap();stuK=b.dataset.stu;subOpen=false;if(matchMedia('(min-width:900px)').matches)stuNext=true;else fullNext=true;return sheet(stuHtml())}
+  if(b=q('[data-amlist]')){anParkNow();amListOpen(b.dataset.amlist);return}
+  if(b=q('[data-stu]')){anParkNow();stuK=b.dataset.stu;subOpen=false;if(matchMedia('(min-width:900px)').matches)stuNext=true;else fullNext=true;return sheet(stuHtml())}
   if(q('[data-addstu]')){tallNext=true;return sheet('<h3>'+W.newT+'</h3><label>Имя</label><input id="newStu" placeholder="'+W.newP+'"><button class="btn" id="saveStu">Добавить</button>')}
   if(q('#saveStu')){const inp=$('#newStu'),n=inp.value.trim();if(n&&stuDup(n)){toast(stuDupMsg());inp.focus();inp.select();return}if(n)S.stu.push({id:String(Date.now()),name:n});save();closeAll();return render()}
   if(q('[data-debtopen]')){debtSet(!debtOpen);return}
@@ -2686,7 +2694,7 @@ function sheetDrag(el,onClose){
   }
   el.addEventListener('touchend',end,{passive:true});el.addEventListener('touchcancel',end,{passive:true});
 }
-sheetDrag($('#sheet'),closeUser);
+sheetDrag($('#sheet'),closeAll);
 
 /* PWA: icon, manifest, install */
 (function(){
