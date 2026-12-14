@@ -830,7 +830,7 @@ const logo='<div class="alg"><i>♪</i>Студия</div>';
 const wait=t=>{if(!ov.classList.contains('ld'))SPLASH.start(true)};
 const fail=(t,retry)=>{SPLASH.stop();ov.className='';ov.style.opacity='';ov.innerHTML=`<div class="aw">${logo}<h1>Не удалось загрузить</h1><p class="as">${esc(t)}</p><button class="btn" id="aRetry">Повторить</button></div>`;ov.querySelector('#aRetry').onclick=retry};
 
-const CL=window.CLOUD={me:null,others:{},_prof:{},_evAll:null,_pub:new Map(),_js:null,_pr:'',_n:0,_S:null,_t:0};
+const CL=window.CLOUD={me:null,others:{},_prof:{},_evAll:null,_pub:new Map(),_js:null,_pr:'',_n:0,_S:null,_t:0,_rq:null,_op:0,_mt:0,_ep:0};
 const fb={};
 
 /* ---------- работа без интернета: локальная копия данных ---------- */
@@ -1061,8 +1061,10 @@ async function boot0(user){
   window.__S0=S0;
   if(!isAdm(user)){try{CL._bw=F.onSnapshot(F.doc(db,'blocked',uid),s=>{if(s.exists())blockedScreen(user)},()=>{})}catch(e){}}
   if(!CL.solo)await Promise.race([listen(),sleep(4000)]);
+  listenOwn();
   wire();
   document.querySelectorAll('script.boot').forEach(s=>{const x=document.createElement('script');x.textContent=s.textContent;document.body.appendChild(x)});
+  ownCheck();
   if(migrated||lwin)CL.save(S0,true);else{CL._dirty=false;snapNow()}
   await SPLASH.minWait();await SPLASH.out();
 }
@@ -1082,7 +1084,7 @@ async function flush(){
   if(busy){again=true;return}
   busy=true;
   try{await doFlush()}catch(e){console.error('Сохранение в облако:',e);try{toast('Не удалось сохранить в облако — повторим')}catch(x){}setTimeout(flush,8000)}
-  busy=false;if(again){again=false;flush()}
+  busy=false;if(again){again=false;flush()}else ownGo()
 }
 async function doFlush(){
   const S=CL._S;if(!S||!CL.me||CL._off||!fb.db)return;
@@ -1113,7 +1115,7 @@ async function doFlush(){
   }
   if(c)batches.push(b);
   for(const x of batches)await x.commit();
-  CL._js=js;CL._pub=pubS;CL._n=nNew;CL._pr=prSig;
+  CL._js=js;CL._pub=pubS;CL._n=nNew;CL._pr=prSig;CL._ep=(CL._ep||0)+1;
   if(CL._v===v0){CL._dirty=false;snapNow()}
 }
 
@@ -1139,6 +1141,80 @@ function listen(){
   F.onSnapshot(F.collection(db,'users'),s=>{const m={};s.forEach(d=>{if(d.id!==CL.me)m[d.id]=d.data()});CL._prof=m;rebuild();if(!f1){f1=1;one()}},e=>{console.warn('users',e);if(!f1){f1=1;one()}});
   F.onSnapshot(F.collectionGroup(db,'events'),s=>{const m={};s.forEach(d=>{const u=d.ref.parent.parent.id;if(u===CL.me)return;(m[u]=m[u]||[]).push({...d.data(),id:d.id})});CL._evAll=m;rebuild();if(!f2){f2=1;one()}},e=>{console.warn('events',e);if(!f2){f2=1;one()}});
   return p;
+}
+
+/* ---------- живая синхронизация своего аккаунта между устройствами ----------
+   Свои данные раньше читались из облака только один раз при запуске: правки,
+   внесённые на компьютере, появлялись на телефоне (и наоборот) лишь после
+   перезагрузки приложения, а устройство со старой копией могло затереть их,
+   сохранив устаревшее состояние. Теперь своё облако слушается в реальном времени
+   так же, как календарь коллег: изменение из облака применяется сразу, как
+   только на устройстве нет несохранённых правок и открытых форм ввода. */
+const ownCn=x=>{if(Array.isArray(x))return x.map(ownCn);if(x&&typeof x==='object'){const o={};for(const k of Object.keys(x).sort())o[k]=ownCn(x[k]);return o}return x};
+const ownCs=o=>{try{return JSON.stringify(ownCn(o))}catch(e){return null}};
+let ownW=0,ownC=0,ownQ=0;
+const ownUI=()=>{const a=document.activeElement;return !!document.querySelector('#sheet.on,.scrim.on')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+function ownRetry(){if(!CL._op)return;clearTimeout(ownW);ownW=setTimeout(ownApply,3000)}
+function ownGo(){if(CL._rq)ownApply()}
+function ownQueue(rq){clearTimeout(ownW);CL._rq=Object.assign(CL._rq||{},rq,{ep:CL._ep});ownApply()}
+function ownApply(){
+  if(!CL._rq||!CL.me||CL._off||CL._abort||!fb.db)return;
+  if(CL._dirty||busy||!window.__cloudApply||ownUI()){CL._op=1;ownRetry();return}
+  const rq=CL._rq;
+  if((rq.ep|0)!==(CL._ep|0)){/* пока заявка ждала, это устройство само записало в облако — заявка устарела */
+    CL._rq=null;CL._op=0;setTimeout(ownCheck,600);return}
+  CL._rq=null;CL._op=0;
+  try{
+    window.__cloudApply(rq);
+    if(rq.st){CL._js=jsOf(CL._S).js;CL._n=rq.n|0;if(rq.tm>CL._mt)CL._mt=rq.tm;CL._pr=JSON.stringify([CL._S.name||window.__me.name,CL._S.calColor||null,window.__me.role])}
+    if(rq.pubS)CL._pub=rq.pubS;
+    snapNow();
+    try{if(window.__cloudChange)window.__cloudChange()}catch(e){}
+  }catch(e){console.warn('Синхронизация аккаунта:',e)}
+}
+async function ownCheck(){
+  if(!CL.me||CL._off||CL._abort||!fb.db)return;
+  if(ownC){ownQ=1;return}
+  ownC=1;
+  try{
+    const {F,db}=fb,D=(...p)=>F.doc(db,CL.root||'users',CL.me,...p);
+    const mt=await F.getDoc(D('private','meta'));
+    if(!mt.exists()||(mt.metadata&&mt.metadata.hasPendingWrites))return;
+    const n=mt.data().n|0,tt=mt.data().t,tm=tt&&tt.toMillis?tt.toMillis():0;
+    if(!tm||(CL._mt&&tm<CL._mt))return;
+    if(n===CL._n&&CL._mt&&tm<=CL._mt)return;
+    const parts=await Promise.all(Array.from({length:n},(_,i)=>F.getDoc(D('private','c'+i))));
+    const js=parts.map(p=>p.exists()?p.data().s:'').join('');
+    if(!js){CL._n=n;if(tm>CL._mt)CL._mt=tm;return}
+    let ch=true;
+    try{ch=ownCs(JSON.parse(js))!==ownCs(JSON.parse(CL._js||'null'))}catch(e){}
+    if(ch)ownQueue({st:JSON.parse(js),n,tm});
+    else{CL._n=n;if(tm>CL._mt)CL._mt=tm}
+  }catch(e){console.warn('Синхронизация аккаунта:',e)}
+  finally{ownC=0;if(ownQ){ownQ=0;setTimeout(ownCheck,150)}}
+}
+function listenOwn(){
+  const {F,db}=fb,RT=CL.root||'users',EVN=CL.evn||'events';
+  /* свои записи календаря */
+  try{F.onSnapshot(F.collection(db,RT,CL.me,EVN),s=>{
+    if(s.metadata&&s.metadata.hasPendingWrites)return;
+    const pubS=new Map(),docs=[];
+    s.forEach(d=>{const e={...d.data(),id:d.id};docs.push(e);pubS.set(d.id,JSON.stringify(pubOf(e)))});
+    let df=pubS.size!==CL._pub.size;
+    if(!df)for(const [k,v] of pubS)if(CL._pub.get(k)!==v){df=true;break}
+    if(df)ownQueue({pubS,docs});
+  },e=>console.warn('Синхронизация аккаунта:',e))}catch(e){console.warn('Синхронизация аккаунта:',e)}
+  /* приватные данные (ученики, услуги, оплаты, настройки) */
+  try{F.onSnapshot(F.doc(db,RT,CL.me,'private','meta'),s=>{
+    if(s.metadata&&s.metadata.hasPendingWrites)return;
+    const d0=s.data();if(!d0)return;
+    const t=d0.t,tm=t&&t.toMillis?t.toMillis():0;
+    if(tm>CL._mt||(tm&&!CL._mt)||((d0.n|0)!==CL._n))ownCheck();
+  },e=>console.warn('Синхронизация аккаунта:',e))}catch(e){console.warn('Синхронизация аккаунта:',e)}
+  /* страховка: после возвращения в приложение и при появлении сети — проверить облако */
+  addEventListener('online',()=>{if(!CL._off&&!CL._abort){ownGo();ownCheck()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!CL._off&&!CL._abort){ownGo();ownCheck()}});
+  setInterval(()=>{if(!document.hidden&&!CL._off&&!CL._abort)ownCheck()},30000);
 }
 
 /* ---------- выход ---------- */
@@ -1254,6 +1330,34 @@ const takenCal=()=>{const m={};oth().forEach(u=>{m[colOf(u,u)]=u.name});return m
 const calAll=()=>{if(_ca)return _ca;const r=S.ev.map(e=>({...e,own:1,owner:S.name||ME.name,role:ME.role,col:myCal()}));
   oth().forEach(u=>(u.ev||[]).forEach(e=>r.push({...e,id:u.id+':'+e.id,own:0,owner:u.name,role:u.role,col:colOf(u,u)})));return _ca=r};
 window.__cloudChange=()=>{_ca=null;render()};
+/* живая синхронизация своего аккаунта: применяем к текущему состоянию изменения,
+   внесённые на другом устройстве (rq.st — приватные данные, rq.docs — записи календаря) */
+window.__cloudApply=rq=>{try{
+  const PUBK={type:1,person:1,date:1,start:1,end:1,note:1,service:1};
+  let evx=null;
+  if(rq.st){const st0=rq.st;evx=st0.evx||{};delete st0.evx;
+    for(const k in S)if(k!=='ev'&&!(k in st0))delete S[k];
+    for(const k in st0)S[k]=st0[k];
+    if(S.name==null)S.name=ME.name;
+    S.rate=S.rate||{rec:3000,lesson:1500};S.theme=S.theme||'auto';
+  }
+  if(rq.docs){
+    const ex=id=>{const x={};const src=evx&&evx[id];if(src)Object.assign(x,src);
+      if(!rq.st){const e=S.ev.find(v=>v.id===id);if(e)for(const k in e)if(k!=='id'&&!PUBK[k]&&e[k]!==undefined)x[k]=e[k]}return x};
+    const ni=rq.docs.map(d=>({...d,...ex(d.id),id:d.id}));
+    S.ev.length=0;for(const e of ni)S.ev.push(e);
+  }else if(evx){
+    for(const e of S.ev){const x=evx[e.id];if(!x)continue;for(const k in e)if(k!=='id'&&!PUBK[k]&&!(k in x))delete e[k];Object.assign(e,x)}
+  }
+  S.stu=S.stu||[];S.det=S.det||{};S.subs=S.subs||[];S.ord=S.ord||[];S.st=S.st||{};
+  S.ord=S.ord.filter(o=>!o.evId||(S.ev||[]).some(e=>e.id===o.evId));
+  if(S.name&&window.__me&&S.name!==window.__me.name)window.__me.name=S.name;
+  try{applyTheme()}catch(e){}
+  try{fxApply()}catch(e){}
+  try{accUpd()}catch(e){}
+  try{window.accGrpUi&&window.accGrpUi()}catch(e){}
+  try{window.CLOUD&&(window.CLOUD._S=S)}catch(e){}
+}catch(e){console.warn('Синхронизация аккаунта:',e)}};
 const key=n=>String(n||'').trim().toLowerCase();
 const rateNote=()=>{const m=(S.svc||[]).find(x=>x.id===S.mainSvc),b=basePrice();return b&&m?`Доход считается по ставке — ${esc(m.name)} ${rub(b)}. Доп. услуги и аренда студии — по их цене.`:''};
 const basePrice=()=>{if(!SOUND){const m=(S.svc||[]).find(x=>x.id===S.mainSvc);if(m&&+m.price>0)return+m.price}return S.price!=null&&+S.price>0?+S.price:null};
@@ -3286,7 +3390,7 @@ setTimeout(()=>{if(g.offsetParent)load3()},3000);
 /* номер версии для «Дополнительных настроек» */
 
 
-window.__BUILD='20261124.0925';window.__VER='1.0';
+window.__BUILD='20261214.1800';window.__VER='1.0';
 </script>
 </body>
 </html>
