@@ -1048,7 +1048,7 @@ async function boot0(user){
     S0=loc||{};migrated=!!loc;
   }
   if(CL._abort||CL._go)return;CL._go=1;
-  CL.me=uid;CL._n=n;
+  CL.me=uid;CL._n=n;CL._sig=sigOf(meta.exists()?meta.data():null);
   CL._pr='';if(prof)CL._pr=JSON.stringify([prof.name,prof.calColor||null,prof.role]);
   if(!migrated){ /* кэш «что уже в облаке» — чтобы писать только изменения */
     CL._pub=new Map((S0.ev||[]).map(e=>[String(e.id),JSON.stringify(pubOf(e))]));
@@ -1063,6 +1063,7 @@ async function boot0(user){
   if(!CL.solo)await Promise.race([listen(),sleep(4000)]);
   wire();
   document.querySelectorAll('script.boot').forEach(s=>{const x=document.createElement('script');x.textContent=s.textContent;document.body.appendChild(x)});
+  try{listenOwn()}catch(e){console.error(e)}
   if(migrated||lwin)CL.save(S0,true);else{CL._dirty=false;snapNow()}
   await SPLASH.minWait();await SPLASH.out();
 }
@@ -1073,33 +1074,133 @@ function jsOf(S){const evx={};
   for(const e of S.ev||[]){const x={};for(const k in e){if(k==='id'||PUB.includes(k)||e[k]===undefined)continue;x[k]=e[k]}if(Object.keys(x).length)evx[e.id]=x}
   const rest={...S};delete rest.ev;rest.evx=evx;return{js:JSON.stringify(rest)}}
 const cut=(s,n)=>{const r=[];let i=0;while(i<s.length){let j=Math.min(i+n,s.length);if(j<s.length){const c=s.charCodeAt(j-1);if(c>=0xD800&&c<0xDC00)j--}r.push(s.slice(i,j));i=j}return r.length?r:['']};
-let busy=false,again=false;
-CL.save=(S,now)=>{CL._S=S;CL._v=(CL._v||0)+1;CL._dirty=true;clearTimeout(CL._sn);CL._sn=setTimeout(snapNow,250);clearTimeout(CL._t);CL._t=now?0:setTimeout(flush,700);if(now)flush()};
+let busy=false,again=false,pullAgain=false;
+CL.save=(S,now)=>{CL._S=S;CL._v=(CL._v||0)+1;CL._dirty=true;clearTimeout(CL._sn);CL._sn=setTimeout(snapNow,250);clearTimeout(CL._t);CL._t=now?0:setTimeout(flush,400);if(now)flush()};
 /* оповещения: адреса устройств лежат в users/<uid>/private/push — их читает сервер оповещений */
 CL.pushDoc=async fn=>{const {F,db}=fb;if(!CL.me||CL.solo||CL._off||!db)throw new Error('offline');const r=F.doc(db,CL.root||'users',CL.me,'private','push'),sn=await F.getDoc(r),d=sn.exists()?sn.data():{};const nd=fn({subs:Array.isArray(d.subs)?d.subs:[]});await F.setDoc(r,nd);return nd};
 async function flush(){
   clearTimeout(CL._t);CL._t=0;
   if(busy){again=true;return}
   busy=true;
-  try{await doFlush()}catch(e){console.error('Сохранение в облако:',e);try{toast('Не удалось сохранить в облако — повторим')}catch(x){}setTimeout(flush,8000)}
-  busy=false;if(again){again=false;flush()}
+  try{await doFlush()}catch(e){console.error('Сохранение в облако:',e);if(navigator.onLine!==false){try{toast('Не удалось сохранить в облако — повторим')}catch(x){}}setTimeout(flush,8000)}
+  busy=false;if(again){again=false;flush()}else if(pullAgain){pullAgain=false;pullOwn()}
+}
+/* ---------- общая синхронизация своих данных между устройствами ----------
+   Облако хранит: private/meta (подпись последней записи w) + private/c0.. (всё, кроме записей) + коллекцию записей.
+   Запись в private — в транзакции: если подпись в облаке не та, что мы знаем (другое устройство успело записать раньше),
+   сначала скачиваем облако и объединяем с нашими правками (трёхстороннее слияние), и только потом пишем. */
+const STALE={stale:1};
+const sigOf=d=>{if(!d)return'';if(d.w)return String(d.w);const t=d.t;return t&&t.seconds!=null?'t'+t.seconds+'.'+t.nanoseconds:''};
+const cj=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,y)=>(o[y]=x[y],o),{}):x);
+const isMap=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const isIdList=a=>Array.isArray(a)&&a.every(x=>isMap(x)&&(typeof x.id==='string'||typeof x.id==='number'));
+function mergeVal(b,l,r){
+  const eb=cj(b),el=cj(l),er=cj(r);
+  if(el===er)return l;
+  if(el===eb)return r;
+  if(er===eb)return l;
+  if(isIdList(l)&&isIdList(r)&&(b===undefined||isIdList(b)))return mergeList(b||[],l,r);
+  if(isMap(l)&&isMap(r)&&(b===undefined||isMap(b)))return mergeMap(b||{},l,r);
+  return l; /* изменили оба и по-разному — побеждает то, что сделали на этом устройстве */
+}
+function mergeMap(b,l,r){
+  const o={};
+  for(const k of new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])){const v=mergeVal(b[k],l[k],r[k]);if(v!==undefined)o[k]=v}
+  return o;
+}
+function mergeList(b,l,r){
+  const mp=a=>{const m=new Map();a.forEach(x=>m.set(String(x.id),x));return m};
+  const B=mp(b),L=mp(l),R=mp(r),res=[],seen=new Set();
+  const pick=id=>{const bi=B.get(id),li=L.get(id),ri=R.get(id);
+    const eb=cj(bi),el=cj(li),er=cj(ri);
+    if(el===er)return li;if(el===eb)return ri;if(er===eb)return li;
+    if(li&&ri)return mergeVal(bi,li,ri);
+    return li};
+  for(const x of r){const id=String(x.id);seen.add(id);const v=pick(id);if(v!==undefined)res.push(v)}
+  for(const x of l){const id=String(x.id);if(seen.has(id))continue;seen.add(id);const v=pick(id);if(v!==undefined)res.push(v)}
+  return res;
+}
+const compose=(rest,evs)=>{const evx=rest.evx||{},o={...rest};delete o.evx;o.ev=evs.map(e=>({...e,...(evx[e.id]||{}),id:e.id}));return o};
+const jsSame=js=>{if(CL._jc==null){try{CL._jc=cj(JSON.parse(CL._js||'null'))}catch(e){CL._jc=''}}let a;try{a=cj(JSON.parse(js))}catch(e){return false}return a===CL._jc};
+async function readOwn(){
+  const {F,db}=fb,uid=CL.me,D=(...p)=>F.doc(db,CL.root||'users',uid,...p),gd=F.getDocFromServer||F.getDoc,gds=F.getDocsFromServer||F.getDocs;
+  for(let t=0;t<3;t++){
+    const m1=await gd(D('private','meta')),md=m1.exists()?m1.data():null,n=md?md.n|0:0,sig=sigOf(md);
+    let js='',rest={};
+    if(md){const parts=await Promise.all(Array.from({length:n},(_,i)=>gd(D('private','c'+i))));js=parts.map(p=>p.exists()?p.data().s:'').join('');rest=JSON.parse(js)}
+    const evs=await gds(F.collection(db,CL.root||'users',uid,CL.evn||'events'));
+    const m2=await gd(D('private','meta'));
+    if(sigOf(m2.exists()?m2.data():null)!==sig)continue;
+    return{n,sig,js:md?js:null,rest,evs};
+  }
+  throw new Error('Облако менялось во время чтения');
+}
+async function pullCore(){
+  if(!window.__cloudApply||!window.__cloudGet)return;
+  const R=await readOwn(),evR=R.evs.docs.map(d=>({...d.data(),id:d.id}));
+  const pubR=new Map(evR.map(e=>[String(e.id),JSON.stringify(pubOf(e))]));
+  const remote=compose(R.rest,evR);
+  let baseRest={};try{baseRest=JSON.parse(CL._js||'{}')||{}}catch(e){}
+  const base=compose(baseRest,[...(CL._pub||new Map())].map(([id,x])=>({...JSON.parse(x),id})));
+  const local=window.__cloudGet(),M=mergeMap(base,local,remote);
+  const changed=cj(M)!==cj(local);
+  if(changed){window.__cloudApply(M);CL._S=window.__cloudGet()}
+  CL._js=R.js;CL._jc=null;CL._n=R.n;CL._sig=R.sig;CL._pub=pubR;
+  if(cj(M)!==cj(remote))CL.save(window.__cloudGet()); /* остались наши правки, которых нет в облаке — отправим */
+  else if(changed){CL._dirty=false;snapNow()}
+}
+let pulling=false;
+async function pullOwn(){
+  if(CL._off||!fb.db||!CL.me||!window.__cloudApply)return;
+  if(busy||pulling){pullAgain=true;return}
+  pulling=true;busy=true;
+  try{await pullCore()}catch(e){console.warn('Синхронизация:',e);setTimeout(pullOwn,5000)}
+  busy=false;pulling=false;
+  if(again){again=false;flush()}else if(pullAgain){pullAgain=false;pullOwn()}
+}
+function listenOwn(){
+  if(CL._lo||CL._off||!fb.db||!CL.me)return;CL._lo=1;
+  const {F,db}=fb,uid=CL.me;let tm=0;const sched=()=>{clearTimeout(tm);tm=setTimeout(pullOwn,300)};
+  F.onSnapshot(F.doc(db,CL.root||'users',uid,'private','meta'),s=>{
+    if(s.metadata.hasPendingWrites)return;
+    const sg=sigOf(s.exists()?s.data():null);if(sg===CL._sig||sg===CL._wp)return;sched()},e=>console.warn('own meta',e));
+  F.onSnapshot(F.collection(db,CL.root||'users',uid,CL.evn||'events'),s=>{
+    let ch=false;
+    s.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;const cur=(CL._pub||new Map()).get(c.doc.id);
+      if(c.type==='removed'){if(cur!==undefined)ch=true}else if(cur!==JSON.stringify(pubOf(c.doc.data())))ch=true});
+    if(ch)sched()},e=>console.warn('own events',e));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sched()});
 }
 async function doFlush(){
+  for(let i=0;i<4;i++){
+    try{return await doFlush0()}catch(e){if(e!==STALE)throw e;await pullCore()}
+  }
+  throw new Error('Не удалось согласовать с облаком');
+}
+async function doFlush0(){
   const S=CL._S;if(!S||!CL.me||CL._off||!fb.db)return;
   const v0=CL._v;
   const {F,db}=fb,uid=CL.me,D=(...p)=>F.doc(db,CL.root||'users',uid,...p),EVN=CL.evn||'events';
   const pubS=new Map((S.ev||[]).map(e=>[String(e.id),JSON.stringify(pubOf(e))]));
   const {js}=jsOf(S),batches=[];
   const prSig=JSON.stringify([S.name||window.__me.name,S.calColor||null,window.__me.role]);
-  /* приватные данные (чанки по 250 тыс. символов — лимит документа 1 МБ) */
+  /* приватные данные (чанки по 250 тыс. символов — лимит документа 1 МБ); пишем в транзакции с проверкой подписи */
   let nNew=CL._n;
+  if(js!==CL._js&&jsSame(js)){CL._js=js}
   if(js!==CL._js){
     const parts=cut(js,CH);nNew=parts.length;
-    const b=F.writeBatch(db);
-    parts.forEach((s,i)=>b.set(D('private','c'+i),{s}));
-    b.set(D('private','meta'),{n:nNew,t:F.serverTimestamp()});
-    for(let i=nNew;i<CL._n;i++)b.delete(D('private','c'+i));
-    batches.push(b);
+    const wNew=(CL._dev||(CL._dev=Math.random().toString(36).slice(2,8)))+'.'+Date.now().toString(36)+'.'+(CL._wc=(CL._wc||0)+1);
+    CL._wp=wNew;
+    try{
+      await F.runTransaction(db,async tx=>{
+        const mr=D('private','meta'),ms=await tx.get(mr);
+        if(sigOf(ms.exists()?ms.data():null)!==(CL._sig||''))throw STALE;
+        parts.forEach((s,i)=>tx.set(D('private','c'+i),{s}));
+        tx.set(mr,{n:nNew,t:F.serverTimestamp(),w:wNew});
+        for(let i=nNew;i<CL._n;i++)tx.delete(D('private','c'+i));
+      });
+    }catch(e){CL._wp=null;throw e}
+    CL._sig=wNew;CL._wp=null;CL._js=js;CL._jc=null;CL._n=nNew;
   }
   /* общий календарь: только изменившиеся записи */
   let b=F.writeBatch(db),c=0;
@@ -1113,7 +1214,7 @@ async function doFlush(){
   }
   if(c)batches.push(b);
   for(const x of batches)await x.commit();
-  CL._js=js;CL._pub=pubS;CL._n=nNew;CL._pr=prSig;
+  CL._pub=pubS;CL._pr=prSig;
   if(CL._v===v0){CL._dirty=false;snapNow()}
 }
 
@@ -1241,6 +1342,8 @@ if(!window.__me)throw new Error('auth');const ME=window.__me,K='studio-crm-v1-'+
 let S={ev:[],rate:{rec:3000,lesson:1500},theme:'auto'};
 try{if(window.__S0)S=Object.assign(S,window.__S0)}catch(e){}
 const save=()=>{_ca=null;try{CLOUD.save(S)}catch(e){console.error(e)}};
+window.__cloudGet=()=>S;
+window.__cloudApply=ns=>{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,ns);S.ev=S.ev||[];S.stu=S.stu||[];S.det=S.det||{};S.subs=S.subs||[];S.ord=S.ord||[];S.st=S.st||{};if(S.name==null)S.name=ME.name;_ca=null;try{render();if(document.querySelector('#sheet.on.an')&&typeof anUp==='function')anUp()}catch(e){console.error(e)}};
 S.stu=S.stu||[];S.det=S.det||{};S.subs=S.subs||[];S.ord=S.ord||[];let stuQv='',stuK='';
 /* чистка: услуги, привязанные к уже удалённым записям календаря, больше не нужны */
 {const n0=S.ord.length;S.ord=S.ord.filter(o=>!o.evId||(S.ev||[]).some(e=>e.id===o.evId));if(S.ord.length!==n0)setTimeout(()=>{try{save()}catch(e){}},0)}if(S.name==null)S.name=ME.name;
