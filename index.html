@@ -685,8 +685,16 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 @media (max-width:899px){.sheet.full.up{height:100%!important;max-height:none!important}.sheet.full.up{transform:translateY(105%)}.sheet.full.up.on{transform:none}}
 /* Shared disclosure motion for all viewport sizes. */
 @media all{
- :root{--fold-time:300ms;--fold-curve:cubic-bezier(.42,0,.58,1);--fold:var(--fold-time) var(--fold-curve);--pop-time:var(--fold-time)}
- .sheet:has(.hacc,.debtc,.sbb),.hacc,.adls,.bls{overflow-anchor:none}
+ :root{--fold-time:360ms;--fold-curve:cubic-bezier(.48,0,.52,1);--fold:var(--fold-time) var(--fold-curve);--pop-time:var(--fold-time)}
+ @supports (transition-timing-function:linear(0,1)){:root{--fold-curve:linear(0,0.000045,0.000352,0.001158,0.002675,0.005088,0.00856,0.01323,0.019216,0.026612,0.035494,0.045917,0.05792,0.071521,0.086724,0.103516,0.121869,0.141742,0.16308,0.185818,0.209877,0.235169,0.261599,0.28906,0.31744,0.346619,0.376474,0.406873,0.437685,0.468773,0.5,0.531227,0.562315,0.593127,0.623526,0.653381,0.68256,0.71094,0.738401,0.764831,0.790123,0.814182,0.83692,0.858258,0.878131,0.896484,0.913276,0.928479,0.94208,0.954083,0.964506,0.973388,0.980784,0.98677,0.99144,0.994912,0.997325,0.998842,0.999648,0.999955,1)}}
+ .sheet,.hacc,.adls,.bls,.adcg,.svxg,.binw,.debtc,.accgrp{overflow-anchor:none}
+ .sheet:has(.hacc,.debtc,.sbb),.hacc{scroll-behavior:auto}
+ .hopen:active{transform:none}
+ .hopen svg,.dbs svg,.admgh svg,.binh svg,.svxh svg,.adcg .adch,.accgrp .accchev{transform:rotate(0deg);transform-origin:center}
+
+
+ @media(max-width:899px){.sbr:not(.dim){max-height:44px}}
+
  .dbh,.hopen,[data-subtg],.itr,.admgh,.binh,.svxh,[data-cat],#accGrpBtn,.sfb{touch-action:manipulation}
  #ordDebtWrap .debtc,.debtc,.admg,.accgrp{flex-shrink:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:max-content 0fr;transition:grid-template-rows var(--fold),margin-bottom var(--fold)}
  #ordDebtWrap .debtc.open,.debtc.open,.admg.open,.accgrp.open{grid-template-rows:max-content 1fr}
@@ -1539,36 +1547,43 @@ const XB='<button class="xbtn" aria-label="Закрыть"><svg width="18" heigh
 var subOpen=false;
 // A single scroll adjustment per sheet. A new tap or manual scroll takes priority.
 function mobileFold(){return matchMedia('(max-width:899px)').matches}
-function foldScroll(el,delta){
+function foldScroll(el,panel,distance,inner){
  const sh=el.closest('.sheet');if(!sh)return;
  if(sh.__fs)sh.__fs();
- let frame=0,start=performance.now(),prev=0;
- const duration=matchMedia('(prefers-reduced-motion:reduce)').matches?0:300;
+ distance=Math.round(distance);
+ const start=sh.scrollTop,inside=inner?inner.scrollTop:0;
+ if(!distance&&!inside)return;
+ const anim=panel?.getAnimations?.().find(a=>/^(height|max-height|grid-template-rows)$/.test(a.transitionProperty));
+ const events=['pointerdown','touchstart','wheel','keydown'];
+ let frame=0;
  const stop=()=>{
    cancelAnimationFrame(frame);
    for(const name of events)sh.removeEventListener(name,stop);
    if(sh.__fs===stop)sh.__fs=null;
  };
- const events=['pointerdown','touchstart','wheel','keydown'];
- for(const name of events)sh.addEventListener(name,stop,{passive:true});
- sh.__fs=stop;
- const tick=now=>{
+ const tick=()=>{
    if(!el.isConnected||sh.__fs!==stop)return stop();
-   const t=duration?Math.min(1,Math.max(0,(now-start)/duration)):1;
-   const progress=t*t*(3-2*t);
-   const change=delta(sh)*(progress-prev)/(1-prev);
-   if(Math.abs(change)>.45)sh.scrollTop+=change;
-   prev=progress;
-   if(t<1&&prev<1)frame=requestAnimationFrame(tick);else stop();
+   const time=anim?.effect.getComputedTiming(),t=time?.duration&&time.localTime!=null?Math.max(0,Math.min(1,time.localTime/time.duration)):1;
+   const p=t*t*t*(10+t*(6*t-15));
+   if(distance)sh.scrollTop=start+distance*p;
+   if(inside)inner.scrollTop=inside*(1-p);
+   if(t<1)frame=requestAnimationFrame(tick);else stop();
  };
- frame=requestAnimationFrame(tick);
+ sh.__fs=stop;
+ for(const name of events)sh.addEventListener(name,stop,{passive:true});
+ tick();
 }
 function revealFold(el){
- foldScroll(el,sh=>{
-   const bar=sh.querySelector('.sbk'),r=el.getBoundingClientRect(),s=sh.getBoundingClientRect(),vv=window.visualViewport;
-   const bottom=Math.min(s.bottom,bar?bar.getBoundingClientRect().top:s.bottom,vv?vv.offsetTop+vv.height:innerHeight);
-   return Math.max(0,Math.min(r.bottom-bottom+12,r.top-s.top-8));
- });
+ const sh=el.closest('.sheet');if(!sh)return;
+ const panel=el.querySelector('.sbb,.dbb'),bar=sh.querySelector('.sbk');
+ const r=el.getBoundingClientRect(),s=sh.getBoundingClientRect(),vv=window.visualViewport;
+ const bottom=Math.min(s.bottom,vv?vv.offsetTop+vv.height:innerHeight)-(bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0);
+ const content=panel?.classList.contains('sbb')?panel.firstElementChild:panel;
+ const growth=panel?Math.max(0,content.scrollHeight-panel.getBoundingClientRect().height):0;
+ const hist=sh.querySelector('#ordHist .hacc:not(.open)');
+ const shrink=hist?Math.max(0,hist.offsetHeight-(parseFloat(hist.style.maxHeight)||hist.offsetHeight)):0;
+ const dy=Math.max(0,Math.min(r.bottom+growth-shrink-bottom+12,r.top-shrink-s.top-8));
+ foldScroll(el,panel,dy);
 }
 function subSet(v,q){if(SOUND){subOpen=false;return}if(v){if(histOpen)histSet(false,1);if(debtOpen)debtSet(false,1)}subOpen=v;const c=$('#subCard'),hd=c&&c.querySelector('.hhd');if(!c||!hd)return;c.classList.toggle('open',v);hd.classList.toggle('open',v);const b=c.querySelector('[data-subtg]');if(b)b.setAttribute('aria-expanded',v);if(v)revealFold(c);else if($('#sheet').__fs)$('#sheet').__fs()}
 function subFit(c){const sh=$('#sheet');if(!sh||!c)return;scFollow(()=>{const bar=sh.querySelector('.sbk'),bt=bar?bar.getBoundingClientRect().top:sh.getBoundingClientRect().bottom,sb=c.querySelector('.sbb'),inn=sb&&sb.firstElementChild,extra=inn?Math.max(0,inn.scrollHeight-sb.getBoundingClientRect().height):0;const ha=document.querySelector('#ordHist .hacc'),shr=ha&&!ha.classList.contains('open')?Math.max(0,ha.getBoundingClientRect().height-(parseFloat(ha.style.maxHeight)||0)):0;return Math.max(0,c.getBoundingClientRect().bottom+extra-shr-(bt-14))},()=>subOpen,2500)}
@@ -1633,20 +1648,31 @@ function scEase(T,ms){const sh=$('#sheet');if(!sh)return;if(sh.__fs)sh.__fs();co
 function scFollow(need,alive,ms,W){const sh=$('#sheet');if(!sh)return;if(sh.__fs)sh.__fs();let stop=false,calm=0,x=sh.scrollTop,v=0,last=performance.now();const t0=last,cancel=()=>{stop=true},end=()=>{sh.removeEventListener('wheel',cancel);sh.removeEventListener('touchstart',cancel);if(sh.__fs===cancel)sh.__fs=null};sh.__fs=cancel;sh.addEventListener('wheel',cancel,{passive:true});sh.addEventListener('touchstart',cancel,{passive:true});const step=()=>{const now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;if(stop||!alive()||now-t0>ms){end();return}const max=sh.scrollHeight-sh.clientHeight,d=need();if(Math.abs(sh.scrollTop-x)>2){x=sh.scrollTop;v=0}const T=Math.max(0,Math.min(max,x+d)),w=W||26,ac=w*w*(T-x)-2*w*v;v+=ac*dt;x+=v*dt;if(x<0||x>max){x=Math.max(0,Math.min(max,x));v=0}sh.scrollTop=x;if(Math.abs(T-x)<.5&&Math.abs(v)<2)calm++;else calm=0;if(calm>=10&&now-t0>400){end();return}requestAnimationFrame(step)};requestAnimationFrame(step)}
 function histCenter(a){const sh=$('#sheet');if(!sh||!a)return;scFollow(()=>{const bar=sh.querySelector('.sbk'),r=a.getBoundingClientRect(),v=sh.getBoundingClientRect(),bt=bar?bar.getBoundingClientRect().top:v.bottom,fin=Math.min(parseFloat(a.style.maxHeight)||r.height,a.scrollHeight||r.height);return r.top+fin/2-(v.top+bt)/2},()=>histOpen,2500)}
 function fitKeep(el,ms,alive){const sh=$('#sheet');if(!sh||!el)return;const t0=performance.now(),step=()=>{if(!alive())return;const bar=sh.querySelector('.sbk'),r=el.getBoundingClientRect(),top=bar?bar.getBoundingClientRect().top:sh.getBoundingClientRect().bottom,n=r.bottom-(top-14);if(n>0)sh.scrollTop+=n;if(performance.now()-t0<ms)requestAnimationFrame(step)};requestAnimationFrame(step)}
-function histSet(v,q){let sw=false;if(v){if(debtOpen){sw=true;debtSet(false,1)}if(subOpen){sw=true;subSet(false,1)}}histOpen=v;const h=$('#ordHist');if(!h)return;const a=h.querySelector('.hacc'),hd=h.querySelector('.hhd');if(hd)hd.classList.toggle('open',histOpen);if(a){a.classList.toggle('open',histOpen);if(!histOpen)a.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});histFit();{const sh=$('#sheet');if(sh.__fs)sh.__fs();if(histOpen)foldScroll(a,s=>{const r=a.getBoundingClientRect(),v=s.getBoundingClientRect(),bar=s.querySelector('.sbk'),bt=bar?bar.getBoundingClientRect().top:v.bottom;return r.top+(parseFloat(a.style.maxHeight)||r.height)/2-(v.top+bt)/2})}}}
+function histSet(v,q){let sw=false;if(v){if(debtOpen){sw=true;debtSet(false,1)}if(subOpen){sw=true;subSet(false,1)}}histOpen=v;const h=$('#ordHist');if(!h)return;const a=h.querySelector('.hacc'),hd=h.querySelector('.hhd');if(hd)hd.classList.toggle('open',histOpen);if(a){a.classList.toggle('open',histOpen);histFit();
+ const sh=$('#sheet'),bar=sh.querySelector('.sbk'),r=a.getBoundingClientRect(),v=sh.getBoundingClientRect();
+ const target=parseFloat(a.style.maxHeight)||r.height;
+ const room=v.height-(bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0);
+ const dy=histOpen?Math.max(0,Math.min(r.top-v.top+target-room+12,r.top-v.top-48)):0;
+ foldScroll(a,a,dy,histOpen?null:a);
+}}
 function debtSet(v,q){if(v){if(histOpen)histSet(false,1);if(subOpen)subSet(false,1)}debtOpen=v;barSync();const c=$('#ordDebtWrap .debtc');if(!c)return;c.classList.toggle('open',debtOpen);const bt=c.querySelector('[data-debtopen]');if(bt)bt.setAttribute('aria-expanded',debtOpen);if(debtOpen){if(!mobileFold())$('#debtIn').focus({preventScroll:true});revealFold(c)}}
 function histReveal(){const h=document.querySelector('#ordHist .hhd');if(!h)return;let sc=h.parentElement;while(sc&&sc!==document.documentElement){const oy=getComputedStyle(sc).overflowY;if(oy==='auto'||oy==='scroll')break;sc=sc.parentElement}if(!sc||sc===document.documentElement)return;const t0=performance.now(),step=()=>{if(!histOpen)return;sc.scrollTop=sc.scrollHeight;if(performance.now()-t0<600)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function scrollBottomGap(el,gap,ms){if(mobileFold()){revealFold(el);return}let sc=el.parentElement;while(sc&&sc!==document.documentElement){const oy=getComputedStyle(sc).overflowY;if(oy==='auto'||oy==='scroll')break;sc=sc.parentElement}if(!sc||sc===document.documentElement)return;const t0=performance.now(),step=()=>{const vv=window.visualViewport,lim=Math.min(sc.getBoundingClientRect().bottom,vv?vv.offsetTop+vv.height:innerHeight)-gap,n=el.getBoundingClientRect().bottom-lim;if(n>0)sc.scrollTop+=n;if(performance.now()-t0<(ms||500))requestAnimationFrame(step)};requestAnimationFrame(step)}
 function scrollToEnd(el,ms){let sc=el.parentElement;while(sc&&sc!==document.documentElement){const oy=getComputedStyle(sc).overflowY;if(oy==='auto'||oy==='scroll')break;sc=sc.parentElement}if(!sc||sc===document.documentElement)return;const t0=performance.now(),step=()=>{sc.scrollTop=sc.scrollHeight;if(performance.now()-t0<(ms||500))requestAnimationFrame(step)};requestAnimationFrame(step)}
-function histFit(n){const a=document.querySelector('#ordHist .hacc');if(!a)return;const c=a.children;if(!c.length)return;if(c.length===1){a.style.maxHeight='none';return}if(!c[0].offsetHeight){n=typeof n==='number'?n:0;if(n<24)setTimeout(()=>histFit(n+1),50);return}const h1=c[0].offsetHeight,hn=c.length>3?c[2].offsetTop+c[2].offsetHeight-c[0].offsetTop:a.scrollHeight;let size=a.classList.contains('open')?hn:h1;
- {
-   const count=a.classList.contains('open')?Math.min(3,c.length):1;
-   for(let j=0;j<count;j++){
-     const w=c[j].querySelector('.itw');
-     if(w)size+=(w.classList.contains('open')?w.firstElementChild.scrollHeight:0)-w.offsetHeight;
-   }
+function histFit(n){
+ const a=document.querySelector('#ordHist .hacc');if(!a)return;
+ const c=a.children;if(!c.length)return;
+ if(c.length===1){a.style.maxHeight='none';return}
+ if(!c[0].offsetHeight){n=typeof n==='number'?n:0;if(n<24)setTimeout(()=>histFit(n+1),50);return}
+ const count=a.classList.contains('open')?Math.min(3,c.length):1;
+ const last=c[count-1].getBoundingClientRect();
+ let size=last.bottom-c[0].getBoundingClientRect().top;
+ for(let j=0;j<count;j++){
+   const w=c[j].querySelector('.itw');
+   if(w)size+=(w.classList.contains('open')?w.firstElementChild.scrollHeight:0)-w.getBoundingClientRect().height;
  }
- a.style.maxHeight=Math.ceil(size)+'px'}
+ a.style.maxHeight=size+'px';
+}
 addEventListener('resize',()=>histFit());
 const debtRows=o=>o.ord.map(x=>({x,r:x.paid!=null?Math.max(0,(+x.price||0)-(+x.paid||0)):(ordSt(x)==='unpaid'?Math.max(0,+x.price||0):0)})).filter(v=>v.r>0).map(v=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:14px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2)">${dshort(v.x.date)} · ${esc(v.x.service||'Заказ')}</span><span style="white-space:nowrap">${rub(v.r)}</span></div>`).join('');
 const ordDebtH=o=>o.debt>0?`<div class="card debtc${debtOpen?' open':''}"><button class="dbh" data-debtopen aria-expanded="${debtOpen}"><b>Задолженность</b><span class="dbs"><b>${rub(o.debt)}</b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dbb" style="max-height:${debtOpen?'none':'0px'}"><div class="dbl" style="margin:0 0 12px">${debtRows(o)}</div><input id="debtIn" type="number" inputmode="numeric" min="0" placeholder="Сколько внесено, ₽" style="margin:0"><div class="r" style="margin-top:12px"><span>Останется</span><b id="debtLeft">${rub(o.debt)}</b></div><button class="btn" data-debtpay disabled>Внести</button></div></div>`:'';
