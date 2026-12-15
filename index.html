@@ -1679,7 +1679,11 @@ function histSet(v,q){
  if(sh.__fs)sh.__fs();
  const start=sh.scrollTop,r=a.getBoundingClientRect(),s=sh.getBoundingClientRect();
  const bar=sh.querySelector('.sbk'),room=s.height-(bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0);
+ // The auto margin above the footer absorbs the first part of the expansion.
+ // Interpolate it with the list so scroll range grows from the first frame.
  const maxBefore=Math.max(0,sh.scrollHeight-sh.clientHeight);
+ const free=bar?parseFloat(getComputedStyle(bar).marginTop)||0:0;
+ const gap=parseFloat(getComputedStyle(a).marginBottom)||0;
  const manual=a._lastY!=null&&Math.abs(start-a._lastY)>1;
  if(v&&(a._home==null||manual))a._home=start;
  h.querySelector('.hhd')?.classList.toggle('open',v);
@@ -1690,7 +1694,19 @@ function histSet(v,q){
  const growth=target-r.height;
  const reveal=Math.max(0,Math.min(r.top-s.top+target-room+12,r.top-s.top-48));
  const back=manual||q?start:(a._home??start);
- const dy=v?reveal:Math.min(back,Math.max(0,maxBefore+growth+10))-start;
+ const overflow=maxBefore-free+growth+(v?0:10)-gap;
+ const limit=Math.max(0,Math.round(overflow));
+ const dy=v?Math.min(reveal,Math.max(0,limit-start)):Math.min(back,limit)-start;
+ if(bar){
+   bar._spaceMotion?.cancel();
+   const endFree=Math.max(0,-overflow);
+   const transition=a.getAnimations?.().find(x=>x.transitionProperty==='max-height');
+   if(transition&&Math.abs(free-endFree)>.1){
+     const ms=transition.effect.getComputedTiming().duration;
+     const easing=getComputedStyle(a).getPropertyValue('--fold-curve').trim();
+     bar._spaceMotion=bar.animate([{marginTop:free+'px'},{marginTop:endFree+'px'}],{duration:ms,easing});
+   }
+ }
  a._lastY=start;
  foldScroll(a,a,dy,v?null:a,{from:r.height,to:target});
  if(!v&&!sh.__fs)a._home=null;
