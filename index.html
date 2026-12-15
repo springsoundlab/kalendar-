@@ -708,6 +708,8 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
  .itw .itDetail{margin:4px 0 6px;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--tx) 5%,transparent)}
  .binb>.bin,.adcb>div{transition:padding var(--fold)}
  #ordHist .hacc{transition:max-height var(--fold),margin-bottom var(--fold)}
+ #ordHist .hacc>.card:nth-child(2),#ordHist .hacc>.card:nth-child(3){opacity:0;transition:opacity var(--fold)}
+ #ordHist .hacc.open>.card:nth-child(2),#ordHist .hacc.open>.card:nth-child(3){opacity:1}
  .hhd .hopen svg,.dbs svg,.admgh svg,.binh svg,.svxh svg,.adcg .adch,.accgrp .accchev{transition:transform var(--fold)}
  @supports (interpolate-size:allow-keywords){
   #ordDebtWrap .debtc,.debtc,.admg,.accgrp{display:block}
@@ -1560,7 +1562,7 @@ const XB='<button class="xbtn" aria-label="Закрыть"><svg width="18" heigh
 var subOpen=false;
 // A single scroll adjustment per sheet. A new tap or manual scroll takes priority.
 function mobileFold(){return matchMedia('(max-width:899px)').matches}
-function foldScroll(el,panel,distance,inner){
+function foldScroll(el,panel,distance,inner,historyRange){
  const sh=el.closest('.sheet');if(!sh)return;
  if(sh.__fs)sh.__fs();
  distance=Math.round(distance);
@@ -1577,8 +1579,16 @@ function foldScroll(el,panel,distance,inner){
  const tick=()=>{
    if(!el.isConnected||sh.__fs!==stop)return stop();
    const time=anim?.effect.getComputedTiming(),t=time?.duration&&time.localTime!=null?Math.max(0,Math.min(1,time.localTime/time.duration)):1;
-   const p=t*t*t*(10+t*(6*t-15));
+   let p=t*t*t*(10+t*(6*t-15));
+   if(historyRange&&t<1){
+     const {from,to}=historyRange;
+     if(Math.abs(to-from)>1)p=Math.max(0,Math.min(1,(panel.getBoundingClientRect().height-from)/(to-from)));
+   }
    if(distance)sh.scrollTop=start+distance*p;
+   if(historyRange){
+     panel._lastY=sh.scrollTop;
+     if(t>=1&&!panel.classList.contains('open'))panel._home=null;
+   }
    if(inside)inner.scrollTop=inside*(1-p);
    if(t<1)frame=requestAnimationFrame(tick);else stop();
  };
@@ -1661,13 +1671,30 @@ function scEase(T,ms){const sh=$('#sheet');if(!sh)return;if(sh.__fs)sh.__fs();co
 function scFollow(need,alive,ms,W){const sh=$('#sheet');if(!sh)return;if(sh.__fs)sh.__fs();let stop=false,calm=0,x=sh.scrollTop,v=0,last=performance.now();const t0=last,cancel=()=>{stop=true},end=()=>{sh.removeEventListener('wheel',cancel);sh.removeEventListener('touchstart',cancel);if(sh.__fs===cancel)sh.__fs=null};sh.__fs=cancel;sh.addEventListener('wheel',cancel,{passive:true});sh.addEventListener('touchstart',cancel,{passive:true});const step=()=>{const now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;if(stop||!alive()||now-t0>ms){end();return}const max=sh.scrollHeight-sh.clientHeight,d=need();if(Math.abs(sh.scrollTop-x)>2){x=sh.scrollTop;v=0}const T=Math.max(0,Math.min(max,x+d)),w=W||26,ac=w*w*(T-x)-2*w*v;v+=ac*dt;x+=v*dt;if(x<0||x>max){x=Math.max(0,Math.min(max,x));v=0}sh.scrollTop=x;if(Math.abs(T-x)<.5&&Math.abs(v)<2)calm++;else calm=0;if(calm>=10&&now-t0>400){end();return}requestAnimationFrame(step)};requestAnimationFrame(step)}
 function histCenter(a){const sh=$('#sheet');if(!sh||!a)return;scFollow(()=>{const bar=sh.querySelector('.sbk'),r=a.getBoundingClientRect(),v=sh.getBoundingClientRect(),bt=bar?bar.getBoundingClientRect().top:v.bottom,fin=Math.min(parseFloat(a.style.maxHeight)||r.height,a.scrollHeight||r.height);return r.top+fin/2-(v.top+bt)/2},()=>histOpen,2500)}
 function fitKeep(el,ms,alive){const sh=$('#sheet');if(!sh||!el)return;const t0=performance.now(),step=()=>{if(!alive())return;const bar=sh.querySelector('.sbk'),r=el.getBoundingClientRect(),top=bar?bar.getBoundingClientRect().top:sh.getBoundingClientRect().bottom,n=r.bottom-(top-14);if(n>0)sh.scrollTop+=n;if(performance.now()-t0<ms)requestAnimationFrame(step)};requestAnimationFrame(step)}
-function histSet(v,q){let sw=false;if(v){if(debtOpen){sw=true;debtSet(false,1)}if(subOpen){sw=true;subSet(false,1)}}histOpen=v;const h=$('#ordHist');if(!h)return;const a=h.querySelector('.hacc'),hd=h.querySelector('.hhd');if(hd)hd.classList.toggle('open',histOpen);if(a){a.classList.toggle('open',histOpen);histFit();
- const sh=$('#sheet'),bar=sh.querySelector('.sbk'),r=a.getBoundingClientRect(),v=sh.getBoundingClientRect();
+function histSet(v,q){
+ if(v){if(debtOpen)debtSet(false,1);if(subOpen)subSet(false,1)}
+ histOpen=v;
+ const h=$('#ordHist'),sh=$('#sheet'),a=h?.querySelector('.hacc');
+ if(!a||!sh)return;
+ if(sh.__fs)sh.__fs();
+ const start=sh.scrollTop,r=a.getBoundingClientRect(),s=sh.getBoundingClientRect();
+ const bar=sh.querySelector('.sbk'),room=s.height-(bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0);
+ const maxBefore=Math.max(0,sh.scrollHeight-sh.clientHeight);
+ const manual=a._lastY!=null&&Math.abs(start-a._lastY)>1;
+ if(v&&(a._home==null||manual))a._home=start;
+ h.querySelector('.hhd')?.classList.toggle('open',v);
+ h.querySelector('[data-histopen]')?.setAttribute('aria-expanded',String(v));
+ a.classList.toggle('open',v);
+ histFit();
  const target=parseFloat(a.style.maxHeight)||r.height;
- const room=v.height-(bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0);
- const dy=histOpen?Math.max(0,Math.min(r.top-v.top+target-room+12,r.top-v.top-48)):0;
- foldScroll(a,a,dy,histOpen?null:a);
-}}
+ const growth=target-r.height;
+ const reveal=Math.max(0,Math.min(r.top-s.top+target-room+12,r.top-s.top-48));
+ const back=manual||q?start:(a._home??start);
+ const dy=v?reveal:Math.min(back,Math.max(0,maxBefore+growth+10))-start;
+ a._lastY=start;
+ foldScroll(a,a,dy,v?null:a,{from:r.height,to:target});
+ if(!v&&!sh.__fs)a._home=null;
+}
 function debtSet(v,q){if(v){if(histOpen)histSet(false,1);if(subOpen)subSet(false,1)}debtOpen=v;barSync();const c=$('#ordDebtWrap .debtc');if(!c)return;c.classList.toggle('open',debtOpen);const bt=c.querySelector('[data-debtopen]');if(bt)bt.setAttribute('aria-expanded',debtOpen);if(debtOpen){if(!mobileFold())$('#debtIn').focus({preventScroll:true});revealFold(c)}}
 function histReveal(){const h=document.querySelector('#ordHist .hhd');if(!h)return;let sc=h.parentElement;while(sc&&sc!==document.documentElement){const oy=getComputedStyle(sc).overflowY;if(oy==='auto'||oy==='scroll')break;sc=sc.parentElement}if(!sc||sc===document.documentElement)return;const t0=performance.now(),step=()=>{if(!histOpen)return;sc.scrollTop=sc.scrollHeight;if(performance.now()-t0<600)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function scrollBottomGap(el,gap,ms){if(mobileFold()){revealFold(el);return}let sc=el.parentElement;while(sc&&sc!==document.documentElement){const oy=getComputedStyle(sc).overflowY;if(oy==='auto'||oy==='scroll')break;sc=sc.parentElement}if(!sc||sc===document.documentElement)return;const t0=performance.now(),step=()=>{const vv=window.visualViewport,lim=Math.min(sc.getBoundingClientRect().bottom,vv?vv.offsetTop+vv.height:innerHeight)-gap,n=el.getBoundingClientRect().bottom-lim;if(n>0)sc.scrollTop+=n;if(performance.now()-t0<(ms||500))requestAnimationFrame(step)};requestAnimationFrame(step)}
