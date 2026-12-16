@@ -683,7 +683,8 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 @media all{
  :root{--fold-time:360ms;--fold-curve:cubic-bezier(.48,0,.52,1);--fold:var(--fold-time) var(--fold-curve);--pop-time:var(--fold-time)}
  @supports (transition-timing-function:linear(0,1)){:root{--fold-curve:linear(0,0.000045,0.000352,0.001158,0.002675,0.005088,0.00856,0.01323,0.019216,0.026612,0.035494,0.045917,0.05792,0.071521,0.086724,0.103516,0.121869,0.141742,0.16308,0.185818,0.209877,0.235169,0.261599,0.28906,0.31744,0.346619,0.376474,0.406873,0.437685,0.468773,0.5,0.531227,0.562315,0.593127,0.623526,0.653381,0.68256,0.71094,0.738401,0.764831,0.790123,0.814182,0.83692,0.858258,0.878131,0.896484,0.913276,0.928479,0.94208,0.954083,0.964506,0.973388,0.980784,0.98677,0.99144,0.994912,0.997325,0.998842,0.999648,0.999955,1)}}
- .sheet,.hacc,.adls,.bls,.adcg,.svxg,.binw,.debtc,.accgrp{overflow-anchor:none}
+ .sheet[data-fold-inset]::after,#svcPage[data-fold-inset]::after,#certPage[data-fold-inset]::after,#main[data-fold-inset]::after{content:"";display:block;flex:none;height:var(--fold-inset);pointer-events:none}
+ .sheet,#svcPage,#certPage,.hacc,.adls,.bls,.adcg,.svxg,.binw,.debtc,.accgrp{overflow-anchor:none}
  .sheet:has(.hacc,.debtc,.sbb),.hacc{scroll-behavior:auto}
  .hopen svg,.dbs svg,.admgh svg,.binh svg,.svxh svg,.adcg .adch,.accgrp .accchev{transform:rotate(0deg);transform-origin:center}
 
@@ -723,7 +724,7 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 }
 @media all{
  .vmenu,.accmenu{display:block;visibility:hidden;opacity:0;transform:translateY(-5px);pointer-events:none;transition:opacity var(--fold),transform var(--fold),visibility 0s linear var(--pop-time)}
- .accmenu{transform:translateY(5px)}
+ .accmenu{transform:translateY(5px);max-height:calc(100dvh - 110px);overflow-y:auto}
  .vmenu.on,.accmenu.on{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity var(--fold),transform var(--fold)}
 }
 @media(prefers-reduced-motion:reduce){:root{--fold-time:0ms;--pop-time:0ms}}
@@ -917,7 +918,7 @@ function wire(){
   if(wired)return;wired=1;
   document.addEventListener('click',e=>{if(e.target.closest('#logout'))logout()});
   {const accClose=()=>{const m=document.getElementById('accMenu'),b=document.getElementById('accBtn');if(m)m.classList.remove('on');if(b)b.setAttribute('aria-expanded','false')};
-  document.addEventListener('click',e=>{const m=document.getElementById('accMenu'),b=document.getElementById('accBtn');if(!m||!b)return;if(e.target.closest('#accBtn')){const o=!m.classList.contains('on');m.classList.toggle('on',o);b.setAttribute('aria-expanded',o?'true':'false');if(o){try{pushUI()}catch(x){}try{window.accGrpUi&&window.accGrpUi()}catch(x){}}}else if(e.target.closest('#accGrpBtn')){const g=document.getElementById('accGrp'),sb=document.getElementById('accSub');if(!g||!sb)return;const op=!g.classList.contains('open');g.classList.toggle('open',op);document.getElementById('accGrpBtn').setAttribute('aria-expanded',op);}else if(!e.target.closest('#pushSw'))accClose()});
+  document.addEventListener('click',e=>{const m=document.getElementById('accMenu'),b=document.getElementById('accBtn');if(!m||!b)return;if(e.target.closest('#accBtn')){const o=!m.classList.contains('on');m.classList.toggle('on',o);b.setAttribute('aria-expanded',o?'true':'false');if(o){try{pushUI()}catch(x){}try{window.accGrpUi&&window.accGrpUi()}catch(x){}}}else if(e.target.closest('#accGrpBtn')){const g=document.getElementById('accGrp'),sb=document.getElementById('accSub');if(!g||!sb)return;const op=!g.classList.contains('open');g.classList.toggle('open',op);document.getElementById('accGrpBtn').setAttribute('aria-expanded',op);if(op)window.revealFold?.(g);}else if(!e.target.closest('#pushSw'))accClose()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')accClose()})}
   addEventListener('pagehide',()=>{snapNow();if(CL._t)flush()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){snapNow();if(CL._t)flush()}});
@@ -1555,13 +1556,13 @@ const XB='<button class="xbtn" aria-label="Закрыть"><svg width="18" heigh
 var subOpen=false;
 // A single scroll adjustment per sheet. A new tap or manual scroll takes priority.
 function mobileFold(){return matchMedia('(max-width:899px)').matches}
-function foldScroll(el,panel,distance,inner,historyRange){
- const sh=el.closest('.sheet');if(!sh)return;
+function foldScroll(el,panel,distance,inner,historyRange,plan){
+ const sh=plan?.root||el.closest('.sheet');if(!sh)return;
  if(sh.__fs)sh.__fs();
  distance=Math.round(distance);
  const start=sh.scrollTop,inside=inner?inner.scrollTop:0;
- if(!distance&&!inside)return;
- const anim=panel?.getAnimations?.().find(a=>/^(height|max-height|grid-template-rows)$/.test(a.transitionProperty));
+ if(!distance&&!inside&&!plan?.path.some(s=>s.by))return;
+ const anim=plan?.anim||panel?.getAnimations?.().find(a=>/^(height|max-height|grid-template-rows)$/.test(a.transitionProperty));
  const events=['pointerdown','touchstart','wheel','keydown'];
  let frame=0;
  const stop=()=>{
@@ -1577,7 +1578,8 @@ function foldScroll(el,panel,distance,inner,historyRange){
      const {from,to}=historyRange;
      if(Math.abs(to-from)>1)p=Math.max(0,Math.min(1,(panel.getBoundingClientRect().height-from)/(to-from)));
    }
-   if(distance)sh.scrollTop=start+distance*p;
+   if(plan){for(const s of plan.path)if(s.by)s.node.scrollTop=s.start+s.by*p}
+   else if(distance)sh.scrollTop=start+distance*p;
    if(historyRange){
      panel._lastY=sh.scrollTop;
      if(t>=1&&!panel.classList.contains('open'))panel._home=null;
@@ -1590,16 +1592,67 @@ function foldScroll(el,panel,distance,inner,historyRange){
  tick();
 }
 function revealFold(el){
- const sh=el.closest('.sheet');if(!sh)return;
- const panel=el.querySelector('.sbb,.dbb'),bar=sh.querySelector('.sbk');
- const r=el.getBoundingClientRect(),s=sh.getBoundingClientRect(),vv=window.visualViewport;
- const bottom=Math.min(s.bottom,vv?vv.offsetTop+vv.height:innerHeight)-(bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0);
- const content=panel?.classList.contains('sbb')?panel.firstElementChild:panel;
- const growth=panel?Math.max(0,content.scrollHeight-panel.getBoundingClientRect().height):0;
- const hist=sh.querySelector('#ordHist .hacc:not(.open)');
- const shrink=hist?Math.max(0,hist.offsetHeight-(parseFloat(hist.style.maxHeight)||hist.offsetHeight)):0;
- const dy=Math.max(0,Math.min(r.bottom+growth-shrink-bottom+12,r.top-shrink-s.top-8));
- foldScroll(el,panel,dy);
+ const panel=el.matches('.itw,.dpin')?el:el.querySelector(':scope > :is(.sbb,.dbb,.svxb,.adcb,.binb,.admgb,.accsub)');
+ if(!panel)return;
+ const path=[];
+ for(let n=el.parentElement;n&&n!==document.body;n=n.parentElement){
+   if(/^(auto|scroll)$/.test(getComputedStyle(n).overflowY))path.push({node:n,start:n.scrollTop});
+ }
+ if(!path.length)return;
+ const root=path[path.length-1].node;
+ if(root.__fs)root.__fs();
+ const vv=window.visualViewport;
+ const low=vv?vv.offsetTop+vv.height:innerHeight,high=vv?vv.offsetTop:0;
+ // Keep enough scroll range if a software keyboard covers the bottom of the layout viewport.
+ if(vv&&root.matches('.sheet,#svcPage,#certPage,#main')){
+   const inset=Math.max(0,root.getBoundingClientRect().bottom-low);
+   if(inset>1&&!root.hasAttribute('data-fold-inset')){
+     root.setAttribute('data-fold-inset','');
+     const sync=()=>{
+       const px=Math.ceil(root.getBoundingClientRect().bottom-vv.offsetTop-vv.height);
+       if(px>1&&root.isConnected){root.style.setProperty('--fold-inset',px+'px');return}
+       root.removeAttribute('data-fold-inset');root.style.removeProperty('--fold-inset');
+       vv.removeEventListener('resize',sync);vv.removeEventListener('scroll',sync);
+     };
+     vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync);sync();
+   }
+ }
+ const bar=[...root.querySelectorAll('.svs,.setbar,.stk,.amrep')].find(b=>b.offsetHeight&&getComputedStyle(b).position==='sticky');
+ const free=bar?parseFloat(getComputedStyle(bar).marginTop)||0:0;
+ // Measure both ends in the same frame, including a sibling that is folding away.
+ const tracks=(root.getAnimations?.({subtree:true})||[]).filter(a=>/^(height|max-height|grid-template-rows|margin-bottom|padding-bottom)$/.test(a.transitionProperty)&&a.playState!=='finished');
+ const anim=tracks.find(a=>a.effect.target===panel||a.effect.target===el);
+ const times=tracks.map(a=>a.currentTime??0);
+ let gap=free;
+ try{
+   tracks.forEach(a=>{a.currentTime=Math.max(0,a.effect.getTiming().duration-.01)});
+   const r=el.getBoundingClientRect();
+   const label=el.matches('.itw,.dpin')?el.previousElementSibling:null;
+   let y=label?label.getBoundingClientRect().top:r.top,z=r.bottom;
+   gap=bar?parseFloat(getComputedStyle(bar).marginTop)||0:0;
+   for(const step of path){
+     const n=step.node,b=n.getBoundingClientRect(),outer=n===root;
+     const top=(outer?Math.max(b.top,high):b.top)+10;
+     let bottom=outer?Math.min(b.bottom,low):b.bottom;
+     if(outer&&bar)bottom=Math.min(bottom,bar.getBoundingClientRect().top);
+     bottom-=10;
+     const tall=z-y>bottom-top;
+     const delta=tall?y-top:(y+z-top-bottom)/2;
+     const limit=Math.max(0,n.scrollHeight-n.clientHeight);
+     const goal=Math.min(limit,Math.max(0,Math.round(n.scrollTop+delta)));
+     y+=n.scrollTop-goal;z+=n.scrollTop-goal;
+     step.by=goal-step.start;
+     if(!outer){y=Math.max(y,b.top);z=Math.min(z,b.bottom)}
+   }
+ }finally{
+   tracks.forEach((a,i)=>{a.currentTime=times[i]});
+   for(const step of path)if(step.node.scrollTop!==step.start)step.node.scrollTop=step.start;
+ }
+ if(anim&&bar&&Math.abs(free-gap)>.5){
+   bar._spaceMotion?.cancel();
+   bar._spaceMotion=bar.animate([{marginTop:free+'px'},{marginTop:gap+'px'}],{duration:anim.effect.getTiming().duration,easing:getComputedStyle(el).getPropertyValue('--fold-curve').trim()});
+ }
+ foldScroll(el,panel,0,null,null,{root,path,anim});
 }
 function subSet(v,q){if(SOUND){subOpen=false;return}if(v){if(histOpen)histSet(false,1);if(debtOpen)debtSet(false,1)}subOpen=v;const c=$('#subCard'),hd=c&&c.querySelector('.hhd');if(!c||!hd)return;c.classList.toggle('open',v);hd.classList.toggle('open',v);const b=c.querySelector('[data-subtg]');if(b)b.setAttribute('aria-expanded',v);if(v)revealFold(c);else if($('#sheet').__fs)$('#sheet').__fs()}
 function subU(o){const srt=[...o.su].sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));let used=o.ev.filter(e=>e.pay==='sub').reduce((a,e)=>a+subLsn(e),0)+(o.cx||[]).filter(c=>c.wo).reduce((a,c)=>a+(+c.n||0),0);const u={};srt.forEach(x=>{const n=Math.min(used,x.total);u[x.id]=n;used-=n});return u}
@@ -1680,11 +1733,13 @@ function histSet(v,q){
  histFit();
  const target=parseFloat(a.style.maxHeight)||r.height;
  const growth=target-r.height;
- const reveal=Math.max(0,Math.min(r.top-s.top+target-room+12,r.top-s.top-48));
+ const vv=window.visualViewport,top=Math.max(s.top,vv?.offsetTop||0)+10;
+ const bottom=Math.min(s.top+room,vv?vv.offsetTop+vv.height:innerHeight)-10;
+ const reveal=Math.min(r.top-top-44,r.top+(target-44)/2-(top+bottom)/2);
  const back=manual||q?start:(a._home??start);
  const overflow=maxBefore-free+growth+(v?0:10)-gap;
  const limit=Math.max(0,Math.round(overflow));
- const dy=v?Math.min(reveal,Math.max(0,limit-start)):Math.min(back,limit)-start;
+ const dy=v?Math.max(-start,Math.min(reveal,limit-start)):Math.min(back,limit)-start;
  if(bar){
    bar._spaceMotion?.cancel();
    const endFree=Math.max(0,-overflow);
@@ -1802,20 +1857,7 @@ function pickerClose(p){
  if(sh?.__fs)sh.__fs();
  p.classList.remove('open');
 }
-function pickerOpen(p){
- if(p.classList.contains('open'))return;
- const sh=p.closest('.sheet'),content=p.firstElementChild;
- // Measure before opening so the target cannot move on the final frame.
- const box=p.getBoundingClientRect(),viewport=sh.getBoundingClientRect();
- const bar=sh.querySelector('.sbk,.stk');
- const inset=bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0;
- const prior=sh.querySelector('.dpin:not(.open)');
- const removed=prior&&prior!==p&&(prior.compareDocumentPosition(p)&4)?prior.getBoundingClientRect().height:0;
- const top=box.top-removed, bottom=top+content.scrollHeight;
- const delta=Math.min(Math.max(0,bottom-viewport.bottom+inset+14),Math.max(0,top-viewport.top-50));
- p.classList.add('open');
- foldScroll(p,p,delta);
-}
+function pickerOpen(p){if(!p.classList.contains('open')){p.classList.add('open');revealFold(p)}}
 function pickerMark(c){
  const item=c.children[Math.round(c.scrollTop/44)];
  if(item===c._marked)return;
@@ -2707,7 +2749,7 @@ if(m){pay=m==='cash'?'cash':'sub';if(fp.dataset.cm!==m){fp.dataset.cm=m;fp.class
     const rl=()=>{$('#fXcL').innerHTML=xcL.map((v,i)=>`<div class="r" style="margin-top:10px;align-items:center"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.name)}${v.q>1?' × '+v.q:''}</span><span class="sx2">${rub(v.price*v.q)}<button type="button" class="sdel" data-xcdel="${i}" aria-label="Удалить">${ICO}</button></span></div>`).join('');$('#fXcSum').textContent='';rlO();tot();xcUp()};
     xcFlush=()=>{const sv=xs.value.trim(),qv0=xq.value.trim();if(!sv&&!qv0)return'';const x=xf();if(!x)return'Выберите доп. услугу из списка';if(qv0==='')return x.h?'Укажите стоимость':'Укажите количество';xcL.push(xItem(x));xs.value='';xq.value='';ui();return''};
     const sug=()=>{const q=key(xs.value);ui();if(S.svcT&&!q){xg.innerHTML='';xg.classList.remove('on');return}const m=[...(S.svcX||[]).map(v=>[v,0]),...(S.svcH||[]).map(v=>[v,1])].filter(a=>!q||key(a[0].name).startsWith(q)).filter(a=>key(a[0].name)!==q);xg.innerHTML=m.map(a=>`<div data-xcs="${esc(a[0].id)}">${esc(a[0].name)}${a[1]?' <small style="color:var(--tx2)">· за 1 час</small>':''}</div>`).join('');xg.classList.toggle('on',m.length>0);};
-    $('#fXcT').onclick=()=>{const o=!xc.classList.contains('open');xc.classList.toggle('open',o);$('#fXcT').setAttribute('aria-expanded',o);};
+    $('#fXcT').onclick=()=>{const o=!xc.classList.contains('open');xc.classList.toggle('open',o);$('#fXcT').setAttribute('aria-expanded',o);if(o)revealFold(xc);};
     xs.onfocus=xs.oninput=sug;xs.onblur=()=>{xg.classList.remove('on');};xg.onmousedown=ev=>ev.preventDefault();
     xg.onclick=ev=>{const d=ev.target.closest('[data-xcs]');if(!d)return;const x=xLookId(d.dataset.xcs);if(!x)return;xs.value=x.name;xg.classList.remove('on');ui();};
     xq.oninput=()=>{if(xm&&xq.value.trim()!=='')xRate=Math.max(0,+xq.value||0)/hrs();ui()};$('#fOrdP').addEventListener('input',tot);$('#fOrdS').addEventListener('input',tot);
@@ -2791,7 +2833,7 @@ document.addEventListener('click',e=>{
   let b;
   if(q('[data-menu]')){openDrawer();return}
   if(q('[data-histopen]')){histSet(!histOpen);return}
-  if(q('[data-itopen]')){const r=q('[data-itopen]'),id=r.dataset.itopen,w=r.nextElementSibling,o=!r.classList.contains('open');r.classList.toggle('open',o);r.setAttribute('aria-expanded',o);if(w)w.classList.toggle('open',o);if(id){if(o)itOpen.add(id);else itOpen.delete(id)}histFit();return}
+  if(q('[data-itopen]')){const r=q('[data-itopen]'),id=r.dataset.itopen,w=r.nextElementSibling,o=!r.classList.contains('open');r.classList.toggle('open',o);r.setAttribute('aria-expanded',o);if(w)w.classList.toggle('open',o);if(id){if(o)itOpen.add(id);else itOpen.delete(id)}histFit();if(w&&o)revealFold(w);return}
   if(q('.xbtn')){closeAll();return}
   if(b=q('[data-delstu]')){delK=b.dataset.delstu;const nm=(allStu().find(a=>a[0]===delK)||[delK,delK])[1];{const yb=$('#cfm [data-cfmyes]'),nb=$('#cfm [data-cfmno]');cfmNo=null;if(yb){yb.textContent='Да, удалить';yb.style.background='#f33';yb.style.color='#fff'}if(nb)nb.textContent='Нет'}$('#cfmT').textContent=SOUND?'Удалить клиента?':'Удалить ученика?';$('#cfmM').textContent='«'+nm+'» будет удалён'+(SOUND?' вместе с записями в календаре и заказами.':' вместе с занятиями в календаре и абонементами.')+' Это действие нельзя отменить.';$('#cfm').classList.add('on');return}
   if(q('[data-cfmno]')||t.id==='cfm'){const g=q('[data-cfmno]')&&cfmNo;cfmCb=null;cfmNo=null;$('#cfm').classList.remove('on');if(g)g();return}
@@ -2811,15 +2853,15 @@ document.addEventListener('click',e=>{
   if(b=q('[data-sdl]')){const [a,id]=b.dataset.sdl.split(':');if(a==='no'){$('#sdl').classList.remove('on')}else if(a==='acc'||a==='full')subDelOpen(id,a);else if(a==='accok')subDelDo(id,true);else if(a==='fullok')subDelDo(id,false);return}
   if(t.id==='sdl'){$('#sdl').classList.remove('on');return}
   if(q('[data-addsub]')){if(!subOpen){subSet(true);return}const n=+$('#subN').value,b=basePrice()||0,u=$('#subP').value.trim()===''?b:(+$('#subP').value||0);if(n>0){S.subs.push({id:String(Date.now()),k:stuK,total:n,unit:u,price:n*u,base:b,disc:b>u?(b-u)*n:0,date:iso(new Date())});save();$('#sheetBody').innerHTML=stuHtml();render();const c=$('#subCard');if(c){c.classList.add('shine');c.addEventListener('animationend',()=>c.classList.remove('shine'),{once:true})}const sh=$('#sheet');if(sh&&c)revealFold(c)}return}
-  if(b=q('[data-svx]')){svcXO=!svcXO;const g=b.closest('.svxg');if(g)g.classList.toggle('open',svcXO);b.setAttribute('aria-expanded',svcXO?'true':'false');return}
-  if(b=q('[data-bin]')){an.bi=!an.bi;const w=b.closest('.binw');if(w)w.classList.toggle('open',!!an.bi);b.setAttribute('aria-expanded',an.bi?'true':'false');return}
+  if(b=q('[data-svx]')){svcXO=!svcXO;const g=b.closest('.svxg');if(g)g.classList.toggle('open',svcXO);b.setAttribute('aria-expanded',svcXO?'true':'false');if(g&&svcXO)revealFold(g);return}
+  if(b=q('[data-bin]')){an.bi=!an.bi;const w=b.closest('.binw');if(w)w.classList.toggle('open',!!an.bi);b.setAttribute('aria-expanded',an.bi?'true':'false');if(w&&an.bi)revealFold(w);return}
   if(b=q('.ambtn')){b.closest('.amrep').classList.toggle('open');return}
   if(b=q('[data-rep]')){const fm=b.dataset.rep,Rr=window.__anRep||[],H=['Дата','Клиент','Услуга','Часы','Сумма, ₽'],nm='otchet-'+(an.per==='m'?an.y+'-'+pad(an.m+1):an.per==='y'?an.y:'all'),dl=(blob,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove()},hx=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),tb='<table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px"><tr>'+H.map(h=>'<th>'+hx(h)+'</th>').join('')+'</tr>'+Rr.map(r=>'<tr>'+r.map(c=>'<td>'+hx(c)+'</td>').join('')+'</tr>').join('')+'</table>';if(fm==='csv'){const e2=v=>'"'+String(v).replace(/"/g,'""')+'"',csv='\ufeff'+[H,...Rr].map(r=>r.map(e2).join(';')).join('\r\n');dl(new Blob([csv],{type:'text/csv;charset=utf-8'}),'csv')}else if(fm==='xls'){dl(new Blob(['\ufeff<html><head><meta charset="utf-8"></head><body>'+tb+'</body></html>'],{type:'application/vnd.ms-excel'}),'xls')}else if(fm==='pdf'){const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const d2=fr.contentWindow.document;d2.open();d2.write('<html><head><meta charset="utf-8"><title>'+nm+'</title></head><body>'+tb+'</body></html>');d2.close();setTimeout(()=>{fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>fr.remove(),1500)},300);return}toast('Отчёт сохранён');return}
   if(q('[data-tax]')){if(anParkNow()){fullNext=true;$('#sheet').classList.add('up')}tallNext=true;const tr=S.tax==null?4:+S.tax;return sheet('<h3>Налог</h3><label>Ставка налога, %</label><input id="taxIn" inputmode="decimal" placeholder="Например, 4" value="'+String(tr).replace('.',',')+'"><button class="btn" id="saveTax">Сохранить</button>')}
   if(q('#saveTax')){const v=parseFloat(String($('#taxIn').value).replace(/[\s\u00a0]/g,'').replace(',','.'));S.tax=isNaN(v)?4:Math.min(100,Math.max(0,Math.round(v*100)/100));save();closeAll();anUp();return}
   if(q('[data-goal]')){if(an.per==='all'){toast('Цель задаётся на месяц — выберите «Месяц»');return}if(anParkNow()){fullNext=true;$('#sheet').classList.add('up')}tallNext=true;return sheet('<h3>Цель месяца</h3><label>Цель по доходу на месяц, ₽</label><input id="goalIn" inputmode="numeric" placeholder="Например, 100000" value="'+(S.goal||'')+'"><button class="btn" id="saveGoal">Сохранить</button>')}
   if(q('#saveGoal')){const v=$('#goalIn').value;S.goal=Math.max(0,Math.round(+String(v).replace(/[\s\u00a0]/g,'').replace(',','.'))||0);save();closeAll();anUp();return}
-  if(b=q('[data-cat]')){const g=b.closest('.adcg');if(g){const k=b.dataset.cat,op=!(an.o&&an.o[k]);an.o=op?{[k]:true}:{};document.querySelectorAll('.adcg').forEach(x=>{const c=x.querySelector('[data-cat]');x.classList.toggle('open',!!(c&&an.o[c.dataset.cat]))})}return}
+  if(b=q('[data-cat]')){const g=b.closest('.adcg');if(g){const k=b.dataset.cat,op=!(an.o&&an.o[k]);an.o=op?{[k]:true}:{};document.querySelectorAll('.adcg').forEach(x=>{const c=x.querySelector('[data-cat]');x.classList.toggle('open',!!(c&&an.o[c.dataset.cat]))});if(op)revealFold(g)}return}
   if(b=q('[data-ap]')){const sg0=b.closest('.seg.sx'),oi=sg0?sg0.dataset.i:null;an.per=b.dataset.ap;anUp();if(oi!==null){const sg1=$$('.seg.sx').find(x=>x.querySelector('[data-ap]'));if(sg1){const ni=sg1.dataset.i;if(ni!==oi){sg1.dataset.i=oi;void sg1.offsetWidth;sg1.dataset.i=ni}}}return}
   if(b=q('[data-ao]')){const o=+b.dataset.ao;if(an.per==='y')an.y+=o;else{const d=new Date(an.y,an.m+o,1);an.y=d.getFullYear();an.m=d.getMonth()}anUp();return}
   if(q('#pgClose')){page='cal';first=true;return render()}
@@ -2848,7 +2890,7 @@ document.addEventListener('click',e=>{
   if(q('#cSvAdd')){certItAdd();return}
   if(b=q('[data-cvs]')){const x=(S.svc||[]).find(v=>v.id===b.dataset.cvs);if(x){$('#cSvS').value=x.name;$('#cSvP').value=x.price;$('#cSvSug').classList.remove('on');certChk()}return}
   if(b=q('[data-cvx]')){const x=xLookId(b.dataset.cvx);if(x){$('#cvXS').value=x.name;$('#cvXSug').classList.remove('on');certXUi()}return}
-  if(q('#cvXT')){const c=$('#cvX'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#cvXT').setAttribute('aria-expanded',o);return}
+  if(q('#cvXT')){const c=$('#cvX'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#cvXT').setAttribute('aria-expanded',o);if(o)revealFold(c);return}
   if(q('#cvXAdd')){const xs=$('#cvXS'),xq=$('#cvXQ'),x=xLook(xs.value);if(!x){toast('Выберите доп. услугу из списка');return}if(xq.value.trim()===''||(x.h&&!(+xq.value>0))){toast(x.h?'Укажите стоимость':'Укажите количество');return}certXt.push(x.h?{name:x.name,price:Math.max(0,Math.round(+xq.value)||0),q:1}:{name:x.name,price:x.price,q:certXQn()});xs.value='';xq.value='';$('#cvXSug').classList.remove('on');certXUi();certXRender();return}
   if(b=q('[data-cxdel]')){certXt.splice(+b.dataset.cxdel,1);certXRender();return}
   if(b=q('[data-cidel]')){certIt.splice(+b.dataset.cidel,1);certItRender();return}
@@ -2880,10 +2922,10 @@ document.addEventListener('click',e=>{
   if(b=q('[data-ak]')){const k=b.dataset.ak,h=Array.isArray(S.anHide)?S.anHide:(S.anHide=[]),i=h.indexOf(k),on=i>=0;if(on)h.splice(i,1);else h.push(k);b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');save();anSetApply();return}
   if(q('[data-det]')){detShow();return}
   if(q('#detBack')){detHide();return}
-  if(q('#colT')){const c=$('#colCard'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#colT').setAttribute('aria-expanded',o);return}
-  if(q('#datT')){const c=$('#datCard'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#datT').setAttribute('aria-expanded',o);return}
-  if(b=q('[data-admg]')){const g=b.parentNode,o=!g.classList.contains('open');g.classList.toggle('open',o);b.setAttribute('aria-expanded',o);CLOUD.adm.gOpen=o;return}
-  if(q('#admT')){const c=$('#admCard'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#admT').setAttribute('aria-expanded',o);return}
+  if(q('#colT')){const c=$('#colCard'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#colT').setAttribute('aria-expanded',o);if(o)revealFold(c);return}
+  if(q('#datT')){const c=$('#datCard'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#datT').setAttribute('aria-expanded',o);if(o)revealFold(c);return}
+  if(b=q('[data-admg]')){const g=b.parentNode,o=!g.classList.contains('open');g.classList.toggle('open',o);b.setAttribute('aria-expanded',o);CLOUD.adm.gOpen=o;if(o)revealFold(g);return}
+  if(q('#admT')){const c=$('#admCard'),o=!c.classList.contains('open');c.classList.toggle('open',o);$('#admT').setAttribute('aria-expanded',o);if(o)revealFold(c);return}
   if(q('#detSave')){const ae=document.activeElement;if(ae&&ae.blur&&ae.closest&&ae.closest('#detPage'))ae.blur();save();detHide();toast('Сохранено');return}
   if(q('#bdBtn')){bdOpen('bd');return}if(q('#fdBtn')){bdOpen('fd');return}
   {const l=q('[data-dl]');if(l){const g=l.parentNode,v=l.dataset.dl,d=S.det[stuK]=S.det[stuK]||{};d.l=v;g.classList.remove('none');g.dataset.i=LV.indexOf(v);[...g.children].forEach(x=>x.classList.toggle('on',x===l));save();return}}
