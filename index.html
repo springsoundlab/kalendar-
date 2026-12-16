@@ -678,7 +678,7 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 .bn0.ah-hero .amhero,.bn0.ah-dyn .amdyn,.bn0.ah-cnt .amt-cnt,.bn0.av.ah-avg .amt-avg,.bn0:not(.av).ah-rate .amt-avg,.bn0.ah-hrs .amt-hrs,.bn0.ah-act .amt-act,.bn0.ah-gau .bgoal,.bn0.ah-ex .amatt,.bn0.ah-sub .amsb,.bn0.ah-pay .ampm,.bn0.ah-cli .amst2,.bn0.ah-cli .amcl,.bn0.ah-str .amss,.bn0.ah-cost .amav,.bn0.ah-dc .amdc,.bn0.ah-heat .amht,.bn0.ah-svc .amsv,.bn0.ah-top .amtc,.bn0.ah-cert .amcs{display:none!important}
 
 @media(min-width:900px){
-.anHead{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.anHead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .anHead h2{margin:0 auto 0 0;font-size:24px}
 .anHead .amseg,.anHead .amnav,.anHead .amrep{margin:0;height:40px}
 .anHead .amseg{width:260px}.anHead .amnav{width:212px;padding:0 6px}
@@ -686,9 +686,9 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 .anHead .amrep{position:relative;bottom:auto}.anHead .ambtn{padding:0 16px;height:40px;font-size:14px;font-weight:700;border-radius:14px}
 .anHead .repm{top:100%;bottom:auto;left:auto}
 .anHead .amseg button{font-size:13px;font-family:inherit;font-weight:600;white-space:nowrap}
-.bn0.ah-ins .binw,.bn0.ah-rent .amt-rent,.bn0.ah-gau .anGauge,.bn0.ah-ex .anAttention{display:none!important}
-.bn0 .bin>div{background:var(--bg2);border:0;border-radius:20px;padding:14px 16px}
-.anBoard,.anMore{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.bn0.ah-ins .binw,.bn0.ah-rent .amt-rent,.bn0.ah-ex .anAttention{display:none!important}
+.bn0 .bin>div{background:var(--bg2);border:0;border-radius:20px;padding:10px 14px}
+.anBoard,.anMore{display:grid;gap:10px;grid-template-columns:repeat(12,minmax(0,1fr))}
 .anBoard>*,.anMore>*{min-width:0;margin:0;overflow-wrap:anywhere;container-type:inline-size}
 .anBoard .amhero{grid-area:1/1/3/5;display:flex;justify-content:center}
 .anBoard .amv{font-size:clamp(24px,11cqi,40px)}
@@ -697,23 +697,41 @@ input#fOrdP.xi:placeholder-shown,input#ordP.xi:placeholder-shown,input#cSvP.xi:p
 .anBoard .amt-cnt{grid-area:1/5/2/9}.anBoard .amt-avg,.bn0:not(.av) .anBoard .amt-hrs{grid-area:1/9/2/13}
 .anBoard .amt-act,.av .anBoard .amt-hrs{grid-area:2/5/3/9}.anBoard .amt-rent{grid-area:2/9/3/13}
 .anBoard .amdyn{grid-area:3/1/4/7;display:flex;flex-direction:column;justify-content:center}
-.anBoard .amdyn .amh{margin-bottom:auto}.anBoard .amch{margin-top:12px;cursor:crosshair}
+.anBoard .amdyn .amh{margin-bottom:auto}.anBoard .amch{margin-top:0;cursor:crosshair}
 .anBoard .amx.many{font-size:11px}.anBoard .amx.many span:nth-child(even){visibility:hidden}
-.anBoard .amss{grid-area:3/7/4/10}.anGauge{grid-area:3/10/4/13;display:flex;flex-direction:column;cursor:pointer}
-.anGauge svg{width:100%;max-width:230px;margin:auto;display:block}
-.anBoard .amht{grid-area:4/1/6/7;display:flex;flex-direction:column}
-.anBoard .amhm{flex:1;grid-template-rows:auto repeat(6,minmax(28px,1fr));gap:7px}.anBoard .amhm>i{height:100%}
-.anAttention{grid-area:4/7/5/10;background:var(--bg2);border-radius:20px}
-.anAttention .amatt{margin:0}.anDetail{margin:0 16px;padding:12px 0;border-top:1px solid var(--ln)}
-.anDetail h4{margin:0;font-size:13px;color:var(--tx2)}.anDetail .bscr{max-height:160px;overflow:auto}
-.anBoard .amcl,.anBoard .amst2{grid-area:4/10/5/13}.anBoard .amav{grid-area:5/7/6/10}.anBoard .amdc{grid-area:5/10/6/13}
-.anMore{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));margin-top:14px}
-.anMore [data-stu]{cursor:pointer}.anMore .amtr span{overflow-wrap:anywhere}.anMore .amst b{font-size:clamp(15px,6cqi,22px);white-space:normal}
+.anBoard .amss{grid-area:3/7/4/10}
+.anBoard .amcl,.anBoard .amst2{grid-area:3/10/4/13}
+.anBoard .amrg{margin:8px 0 0;gap:14px}.anBoard .amring{width:88px;height:88px}
+.anBoard .amht{grid-area:4/1/5/5;display:flex;flex-direction:column}
+.anBoard .amhm{flex:1;grid-template-rows:auto repeat(6,minmax(15px,1fr));gap:4px;margin:0 0 6px}
+.anBoard .amhm>i{height:100%;border-radius:5px}.anBoard .ampl span{font-size:12px;padding:4px 8px}
+.anAttention{grid-area:4/5/5/9;background:var(--bg2);border-radius:20px}
+.anAttention .amatt{margin:0;padding:10px 14px 6px}.anAttention .amh{margin-bottom:2px}
+.anAttention .amal{padding:5px 0;gap:8px}.anAttention .amai{height:30px;width:30px}
+.anDetail{margin:0 14px;padding:6px 0;border-top:1px solid var(--ln)}
+.anDetail .bhd{align-items:center;margin:0 0 4px;gap:5px}
+.anDetail h4{margin:0;font-size:13px;color:var(--tx2)}.anDetail .bscr{max-height:124px;overflow:auto}
+.anAttention .anDetail .brw{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px;padding:5px 0;font-size:12px}
+.anAttention .anDetail .brw>span{white-space:nowrap;overflow-wrap:normal;line-height:24px;gap:6px}
+.anDetail .btg{padding:3px 7px;line-height:15px}.anDetail .bav{height:24px;width:24px;font-size:10px;margin-right:6px}
+.anBoard .amav{grid-area:4/9/5/13}.anBoard .amav .amrt{padding:2px 0}.anBoard .amav .amrw{padding:2px 0 4px}
+.anMore{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));margin-top:10px}
+.anMore [data-stu]{cursor:pointer}.anMore .amtr{padding:4px 0;font-size:14px}.anMore .amtr span{overflow-wrap:anywhere}
+.anMore .amst b{font-size:clamp(15px,6cqi,22px);white-space:normal}
+.anMore .amdv{font-size:24px}.anMore .amdr{font-size:12px;flex-wrap:wrap}
+.bn0 .bin{margin-bottom:10px;gap:10px}
+.anBoard>.amc,.anMore>.amc,.anBoard>.amt,.anMore>.amt{padding:10px 14px}
+.anBoard .amhero{padding:12px 16px}.anBoard .bgoal{margin-top:9px}
+.anBoard .amt:has(.bsp){display:grid;grid-template-columns:minmax(0,1fr) 40%;align-content:center;column-gap:8px}
+.anBoard .amt .bsp{grid-area:1/2/4/3;width:100%;align-self:center;position:static}
+.anBoard .amt .amtv{font-size:clamp(18px,7cqi,24px)}
+.anBoard .amch,.anBoard .amx{width:min(100%,800px);align-self:center}
+.bn0 .adnote{margin-top:8px}
 @container(max-width:295px){
-.anBoard .amrg{flex-direction:column;gap:10px}.anBoard .amrl{width:100%}.anBoard .amal{flex-wrap:wrap;gap:6px}
+.anBoard .amrg{flex-direction:column;gap:6px}.anBoard .amring{width:68px;height:68px}.anBoard .amrl{width:100%}.anBoard .amal{flex-wrap:wrap;gap:6px}
 .anBoard .amat{flex:1 1 98px}.anBoard .amab{width:100%;font-weight:600}
 .anBoard .amlg,.anBoard .amrt,.anBoard .brw,.anBoard .bhd{font-size:13px;flex-wrap:wrap;gap:4px}
-.anBoard .amdv{font-size:24px}.anBoard .brw>span{white-space:normal;max-width:100%}
+.anBoard .amdv{font-size:24px}
 }
 }
 @media(min-width:900px) and (max-width:1180px){
@@ -2096,7 +2114,7 @@ function amAtt(){const td=iso(new Date()),ago=dt=>Math.round((new Date(td+'T00:0
 function amListOpen(id){const o=amAtt().find(x=>x.id===id);if(!o)return;fullNext=true;tallNext=true;sheet('<h3>'+esc(o.h)+'</h3><div class="amlist">'+o.rows.map(r=>'<div class="aml" data-stu="'+esc(r.k)+'" role="button" tabindex="0"><div><b>'+esc(r.n)+'</b><small>'+esc(r.s)+'</small></div>'+(r.cp?'<button type="button" class="amcp" data-amcopy="'+esc(r.cp)+'">Скопировать</button>':'')+'</div>').join('')+'</div>')}
 function anBento(d){window.__anD=d;
   const FN=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'],FA=['понедельник','вторник','среду','четверг','пятницу','субботу','воскресенье'];
-  const bk=d.bk,n=bk.length;
+  const bk=d.bk,n=bk.length,sp=(v,col,id,h)=>{h=h||46;const m=Math.max(...v),k=Math.min(...v),w=200;if(v.length<2||m<=0)return '';const pts=smP(v.map((x,i)=>[i*w/(v.length-1),h-4-(h-8)*(x-k)/((m-k)||1)]));return `<svg class="bsp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="color:${col};height:${h}px" aria-hidden="true"><defs><linearGradient id="bg${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M0,${h} L${pts.slice(1)} L${w},${h} Z" fill="url(#bg${id})"/><path d="${pts}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
   const idx=dt=>an.per==='m'?+dt.slice(8,10)-1:an.per==='y'?+dt.slice(5,7)-1:bk.findIndex(b=>b.l===dt.slice(0,4));
   const hv=bk.map(()=>0);d.L.forEach(e=>{const i=idx(e.date);if(i>=0&&hv[i]!=null)hv[i]+=(e.end-e.start)/60});
 
@@ -2129,8 +2147,8 @@ function anBento(d){window.__anD=d;
 
 
   const rs=v=>v>=1000?(+(v/1000).toFixed(1)).toLocaleString('ru-RU')+' тыс ₽':rub(v);
-  const goal=an.per==='m'?(+S.goal||0):an.per==='y'?(+S.goal||0)*12:0,gp=goal?Math.min(1,d.incN/goal):0,GR=70,GC=Math.PI*GR;
-  const gau=`<div class="amc anGauge" data-goal role="button" tabindex="0" data-tt="${an.per==='y'?'Цель года':'Цель месяца'}" data-tl="Нажмите, чтобы задать цель"><div class="amh">${an.per==='y'?'Цель года':'Цель месяца'}</div><svg viewBox="0 0 200 112" aria-hidden="true"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--bg)" stroke-width="22" stroke-linecap="round"/>${gp?`<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--ac)" stroke-width="22" stroke-linecap="round" stroke-dasharray="${(Math.PI*80*gp).toFixed(2)} ${(Math.PI*80).toFixed(2)}"/>`:''}<text x="100" y="${goal?92:90}" text-anchor="middle" font-size="${goal?46:26}" font-weight="800" fill="var(--tx)">${goal?Math.round(d.incN/goal*100)+'%':'Задать'}</text></svg><div class="bgm">${goal?rs(d.incN)+' из '+rs(goal):(an.per==='all'?'цель на месяц':'нажмите, чтобы задать цель')}</div></div>`;
+  const goal=an.per==='m'?(+S.goal||0):an.per==='y'?(+S.goal||0)*12:0,gp=goal?Math.min(1,d.incN/goal):0;
+
   const gLeft=Math.max(0,goal-d.incN),gNow=new Date(),gCur=an.per==='m'&&an.y===gNow.getFullYear()&&an.m===gNow.getMonth(),gDays=gCur?new Date(an.y,an.m+1,0).getDate()-gNow.getDate():0,gDw=gDays===1?'день':gDays>=2&&gDays<=4?'дня':'дней';
   const goalBar=an.per==='all'?'':goal?`<div class="bgoal" data-goal role="button" tabindex="0" data-tt="${an.per==='y'?'Цель года':'Цель месяца'}" data-tl="Нажмите, чтобы изменить цель"><div class="bgt"><span>${an.per==='y'?'Цель года':'Цель месяца'}: ${rs(goal)}</span><b>${Math.round(gp*100)}%</b></div><div class="bgb"><i style="width:${(gp*100).toFixed(1)}%"></i></div><div class="bgt"><span>${gLeft>0?'Осталось '+rub(gLeft)+(gDays>0?' · '+gDays+' '+gDw:''):'Цель достигнута'}</span><span>${gLeft>0&&gDays>0?'нужно ~'+rub(Math.ceil(gLeft/gDays))+'/день':''}</span></div></div>`:`<div class="bgoal bgno" data-goal role="button" tabindex="0">+ Задать цель ${an.per==='y'?'года':'месяца'}</div>`;
   const taxR=S.tax==null?4:Math.min(100,Math.max(0,+S.tax||0));
@@ -2142,15 +2160,15 @@ function anBento(d){window.__anD=d;
     const chv='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none">';
     const seg=`<div class="amseg">${[['m','Месяц'],['y','Год'],['all','Всё время']].map(p=>`<button type="button" class="${an.per===p[0]?'on':''}" data-ap="${p[0]}">${p[1]}</button>`).join('')}</div><div class="amnav"><button type="button" data-ao="-1" aria-label="Назад"${hid}>${chv}<path d="M15 6l-6 6 6 6"/></svg></button><b>${ttl}</b><button type="button" data-ao="1" aria-label="Вперёд"${hid}>${chv}<path d="M9 6l6 6-6 6"/></svg></button></div>`;
     const hero=`<div class="bt bhero amhero"><div class="amht0"><small class="amk">${d.hero.t}</small><span class="amdl">${arr(d.hero.d)}</span></div><div class="amv">${d.hero.v}</div><div class="amsub"><span class="amnet" data-tax role="button" tabindex="0" data-tt="Налог самозанятого" data-tl="Нажмите, чтобы изменить ставку">${rub(Math.round(d.incN*(1-taxR/100)))} после налога ${String(taxR).replace('.',',')}%</span></div>${goalBar}</div>`;
-    const hrsAll=hv.reduce((a,b)=>a+b,0),tl=(c,t,v,sb)=>`<div class="amt ${c}"><div class="amk">${t}</div><div class="amtv">${v}</div><div class="amks">${sb}</div></div>`;
-    const t1=tl('amt-cnt',d.cnt.t,d.cnt.v,arr(d.cnt.d)),t3=tl('amt-hrs',d.hrs.t,d.hrs.v,ld==null?arr(d.hrs.d):'загрузка '+ld+'%');
-    const t2=d.avg?tl('amt-avg',d.avg.t,d.avg.v,arr(d.avg.d)):tl('amt-avg','Ставка в час',hrsAll>0?rub(Math.round(d.incN/hrsAll)):'—','в среднем');
+    const hrsAll=hv.reduce((a,b)=>a+b,0),tl=(c,t,v,sb,spark="")=>`<div class="amt ${c}"><div class="amk">${t}</div><div class="amtv">${v}</div><div class="amks">${sb}</div>${spark}</div>`;
+    const t1=tl('amt-cnt',d.cnt.t,d.cnt.v,arr(d.cnt.d),AM?'':sp(bk.map(b=>b.c),'var(--rec)','c')),t3=tl('amt-hrs',d.hrs.t,d.hrs.v,ld==null?arr(d.hrs.d):'загрузка '+ld+'%');
+    const t2=d.avg?tl('amt-avg',d.avg.t,d.avg.v,arr(d.avg.d),AM?'':sp(bk.map(b=>b.c?b.m/b.c:0),'var(--les)','a')):tl('amt-avg','Ставка в час',hrsAll>0?rub(Math.round(d.incN/hrsAll)):'—','в среднем');
     const t4=d.avg?tl('amt-act',d.actT==='Активных клиентов'?'Новых клиентов':d.actT,an.per==='all'?cur.length:nw,pc!=null?'возвращаются '+pc+'%':'за всё время'):tl('amt-act',d.actT,cur.length+'<span class="amof"> из '+allStu().length+'</span>',an.per==='all'?'всего':'<span class="adt up">▲ '+nw+' новых</span>');
     const tiles=AM&&`<div class="amg">${d.avg?t1+t2+t3+t4:t1+t3+t2+t4}</div>`;
     /* динамика: доход по дням (месяцам / годам), плавная линия */
-    const pgd=AM&&an.per==='m'&&n>7,NP=Math.ceil(n/7),SW=pgd?320*NP:320,selI=tdi>=0?tdi:n-1;let cum=[],pcm=[],lastI=selI;bk.forEach((b,i)=>{if(b.m>0&&i>lastI)lastI=i});bk.forEach((b,i)=>{cum.push(an.per==='m'||i<=lastI?b.m:null);pcm.push(pv[i]||0)});
-    const mxv=Math.max(...cum.filter(v=>v!=null),...pcm,1),Xs=i=>pgd?(i+.5)*320/7:n>1?i*300/(n-1)+10:160,Ys=v=>92-70*v/mxv,P1=cum.map((v,i)=>v==null?null:[Xs(i),Ys(v)]).filter(Boolean),P2=pcm.map((v,i)=>[Xs(i),Ys(v)]);
-    const l1=P1.length?smP(P1):'',l2=hasPv&&n>1?smP(P2):'',ar=P1.length>1?l1+' L'+P1[P1.length-1][0].toFixed(1)+',92 L'+P1[0][0].toFixed(1)+',92Z':'',lp=cum[selI]!=null?[Xs(selI),Ys(cum[selI])]:[160,92],tpL=x=>pgd?(Math.min(Math.max(x,Math.floor(selI/7)*320+54),Math.floor(selI/7)*320+266)/SW*100):Math.min(Math.max(x/320*100,17),83),fmt=i=>(bk[i].t||bk[i].l)+' · '+rub(cum[i]);
+    const pgd=AM&&an.per==='m'&&n>7,NP=Math.ceil(n/7),SW=pgd?320*NP:AM?320:640,selI=tdi>=0?tdi:n-1;let cum=[],pcm=[],lastI=selI;bk.forEach((b,i)=>{if(b.m>0&&i>lastI)lastI=i});bk.forEach((b,i)=>{cum.push(an.per==='m'||i<=lastI?b.m:null);pcm.push(pv[i]||0)});
+    const mxv=Math.max(...cum.filter(v=>v!=null),...pcm,1),Xs=i=>pgd?(i+.5)*320/7:n>1?i*(SW-20)/(n-1)+10:SW/2,Ys=v=>92-70*v/mxv,P1=cum.map((v,i)=>v==null?null:[Xs(i),Ys(v)]).filter(Boolean),P2=pcm.map((v,i)=>[Xs(i),Ys(v)]);
+    const l1=P1.length?smP(P1):'',l2=hasPv&&n>1?smP(P2):'',ar=P1.length>1?l1+' L'+P1[P1.length-1][0].toFixed(1)+',92 L'+P1[0][0].toFixed(1)+',92Z':'',lp=cum[selI]!=null?[Xs(selI),Ys(cum[selI])]:[160,92],tpL=x=>pgd?(Math.min(Math.max(x,Math.floor(selI/7)*320+54),Math.floor(selI/7)*320+266)/SW*100):Math.min(Math.max(x/SW*100,17),83),fmt=i=>(bk[i].t||bk[i].l)+' · '+rub(cum[i]);
     const phN=pgd?NP*7-n:0,xl=bk.map((b,i)=>`<span style="left:${(Xs(i)/SW*100).toFixed(2)}%">${b.l}</span>`).join('')+Array.from({length:phN},(_,j)=>`<span class="amph" style="left:${(Xs(n+j)/SW*100).toFixed(2)}%">${j+1}</span>`).join(''),phD=Array.from({length:phN},(_,j)=>`<circle cx="${Xs(n+j).toFixed(1)}" cy="92" r="3" fill="var(--tx2)" opacity=".3"/>`).join('');
     const dyn2=`<div class="amc amdyn"><div class="amh"><span>Динамика дохода</span><em>${hasPv?'этот · прошлый':an.per==='m'?'по дням':an.per==='y'?'по месяцам':'по годам'}</em></div><div class="amch"${pgd?` data-pg="${NP}"`:''} data-n="${n}" data-c="${cum.map(v=>v==null?'':Math.round(v)).join(',')}" data-p="${pcm.map(v=>Math.round(v)).join(',')}" data-l="${esc(bk.map(b=>b.t||b.l).join('|'))}" data-mx="${mxv}">${pgd?`<div class="amsc" data-sp="${Math.floor(selI/7)}"><div class="amin" style="width:${NP*100}%">`:''}<svg viewBox="0 0 ${SW} 110" width="100%" aria-hidden="true"><defs><linearGradient id="amg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--les)" stop-opacity=".35"/><stop offset="1" stop-color="var(--les)" stop-opacity="0"/></linearGradient></defs><g stroke="var(--ln)" opacity=".55"><path d="M0 20H${SW}M0 55H${SW}M0 90H${SW}"/></g>${l2?`<path d="${l2}" fill="none" stroke="var(--rec)" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>`:''}${ar?`<path class="amar" d="${ar}" fill="url(#amg1)"/>`:''}${l1?`<path d="${l1}" fill="none" stroke="var(--les)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:''}${P1.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3" fill="var(--les)"/>`).join('')}${phD}${cum[selI]!=null?`<circle class="amdot" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5.5" fill="var(--tx)" stroke="var(--les)" stroke-width="2.5"/>`:''}</svg><div class="amtip" style="left:${tpL(lp[0])}%">${esc(cum[selI]!=null?fmt(selI):'')}</div>${pgd?`<div class="amx">${xl}</div>${Array.from({length:NP},(_,k)=>`<i class="amp" style="left:${(k*100/NP).toFixed(3)}%;width:${(100/NP).toFixed(3)}%"></i>`).join('')}</div></div>`:''}</div>${pgd?'':`<div class="amx${n>16?' many':''}">${xl}</div>`}</div>`;
     const att=amAtt(),attH=`<div class="amc amatt"><div class="amh"><span>Требует внимания</span><em>${att.length||''}</em></div>${att.length?att.map(r=>`<div class="amal"><span class="amai" style="background:color-mix(in srgb,${r.c} 22%,var(--bg2))">${r.ic}</span><div class="amat"><b>${r.t}</b><small>${r.s}</small></div><button type="button" class="amab" data-amlist="${r.id}">${r.b}</button></div>`).join(''):'<div class="amal"><div class="amat"><small>Всё в порядке</small></div></div>'}</div>`;
@@ -2185,8 +2203,8 @@ function anBento(d){window.__anD=d;
   const card=(c,t,body)=>`<div class="amc ${c}"><div class="amh">${t}</div>${body||'<span class="bs">Нет данных за период</span>'}</div>`;
   const cost=avS||card('amav',d.costT,(d.cost||[]).map(([k,v])=>`<div class="amlg"><span>${k}</span><b>${v}</b></div>`).join(''));
   const head=`<div class="anHead"><h2>Аналитика</h2>${seg}${anGear}${amRep}</div>`;
-  const main=`<div class="anBoard">${hero}${t1}${d.avg?t2+t3:t3+t4}${rent}${dyn2}${stS||card('amss','Структура дохода')}${gau}${htM}<div class="anAttention">${attH}<div class="anDetail">${d.extra}</div></div>${clM||stH||card('amcl',d.cliT)}${cost}${dcS}</div>`;
-  return start+head+ins+main+`<div class="anMore">${d.avg?t4:t2}${subH}${pmH}${svM2}${amTopC}${amCert}</div>`+note+'</div>';
+  const main=`<div class="anBoard">${hero}${t1}${d.avg?t2+t3:t3+t4}${rent}${dyn2}${stS||card('amss','Структура дохода')}${clM||stH||card("amcl",d.cliT)}${htM}<div class="anAttention">${attH}<div class="anDetail">${d.extra}</div></div>${cost}</div>`;
+  return start+head+ins+main+`<div class="anMore">${dcS}${d.avg?t4:t2}${subH}${pmH}${svM2}${amTopC}${amCert}</div>`+note+'</div>';
 
 
 
@@ -2263,12 +2281,12 @@ function anHtmlS(desk){
     const hid=an.per==='all'?' style="visibility:hidden" tabindex="-1"':'';
     const adn=`<div class="adn"><div class="adnv"><button class="ib" data-ao="-1" aria-label="Назад"${hid}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M15 6l-6 6 6 6"/></svg></button><b>${ttl}</b><button class="ib" data-ao="1" aria-label="Вперёд"${hid}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="seg sx" data-i="${an.per==='y'?0:an.per==='m'?1:2}"><button class="${an.per==='y'?'on':''}" data-ap="y">Год</button><button class="${an.per==='m'?'on':''}" data-ap="m">Месяц</button><button class="${an.per==='all'?'on':''}" data-ap="all">Всё время</button></div></div>`;
     const hdl=!incP?'<span class="adt">нет данных для сравнения</span>':(()=>{const x=Math.round((incM-incP)/incP*100),up=x>=0;return `<span class="adt ${up?'up':'dn'}">${up?'↑':'↓'} ${Math.abs(x)}%</span><span class="adt">${incV}</span>`})();
-    const dAgo=dt=>Math.max(0,Math.round((new Date(iso(new Date())+"T00:00:00")-new Date(dt+"T00:00:00"))/864e5));
+    const today=iso(new Date()),events=new Map(S.ev.map(e=>[e.id,e])),when=o=>{const e=o.evId&&events.get(o.evId),dt=o.date,day=dt===today?'сегодня':pd(dt).toLocaleDateString('ru-RU',{day:'numeric',month:'short',...(dt.slice(0,4)!==today.slice(0,4)?{year:'numeric'}:{})});return e&&e.date===dt&&Number.isFinite(e.start)?day+' · '+pad(Math.floor(e.start/60))+':'+pad(e.start%60):day};
     const fd=dt=>pd(dt).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),tp=(t,l)=>'data-tt="'+esc(t)+'" data-tl="'+esc(l.join('|'))+'"';
     const owed=o=>o.st==='unpaid'?pr(o):o.st==='part'?Math.max(0,pr(o)-(+o.paid||0)):0,pend=S.ord.filter(o=>owed(o)>0).sort((a,b)=>a.date.localeCompare(b.date)),pT=sum(pend,owed);
     const ini=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),AC=['var(--les)','var(--rec)','#2fb344','var(--ac)'];
-    const attn=pend.length?`<b>${rub(pT)}</b> ждут оплаты (${pend.length}). Самая старая — ${dAgo(pend[0].date)} дн. назад.`:'Неоплаченных заказов нет — всё в порядке.';
-    const extra=`<div class="bhd"><h4>Ожидают оплаты</h4>${pT?`<span class="btg y">${rub(pT)}</span>`:''}</div><div class="bscr">${pend.length?pend.map((o,i)=>`<div class="brw" ${tp(nmOf(o.k),['Услуга: '+svc(o),'Заказ от '+fd(o.date)+' ('+dAgo(o.date)+' дн. назад)','Сумма заказа: '+rub(pr(o)),'Оплачено: '+rub(pr(o)-owed(o)),'Осталось доплатить: '+rub(owed(o)),'Что сделать: напомнить клиенту об оплате.'])}><span><i class="bav" style="background:${AC[i%4]}">${esc(ini(nmOf(o.k)))}</i>${esc(nmOf(o.k))} · ${esc(svc(o))}</span><span><span class="btg ${dAgo(o.date)>=3?'r':'y'}">${dAgo(o.date)?dAgo(o.date)+' дн.':'сегодня'}</span><b>${rub(owed(o))}</b></span></div>`).join(''):'<div class="bem2">Все заказы оплачены</div>'}</div>`;
+    const attn=pend.length?`<b>${rub(pT)}</b> ждут оплаты (${pend.length}). ${pend.length===1?'Запись':'Первая запись'} — ${when(pend[0])}.`:'Неоплаченных заказов нет — всё в порядке.';
+    const extra=`<div class="bhd"><h4>Ожидают оплаты</h4>${pT?`<span class="btg y">${rub(pT)}</span>`:''}</div><div class="bscr">${pend.length?pend.map((o,i)=>`<div class="brw" ${tp(nmOf(o.k),['Услуга: '+svc(o),'Запись: '+when(o),'Сумма заказа: '+rub(pr(o)),'Оплачено: '+rub(pr(o)-owed(o)),'Осталось доплатить: '+rub(owed(o)),'Что сделать: напомнить клиенту об оплате.'])}><span><i class="bav" style="background:${AC[i%4]}">${esc(ini(nmOf(o.k)))}</i>${esc(nmOf(o.k))} · ${esc(svc(o))}</span><span><span class="btg ${o.date<today?'r':'y'}">${when(o)}</span><b>${rub(owed(o))}</b></span></div>`).join(''):'<div class="bem2">Все заказы оплачены</div>'}</div>`;
     const slp=(()=>{const lm={};S.ord.forEach(x=>{if(x.k&&!x.hh&&(!lm[x.k]||x.date>lm[x.k]))lm[x.k]=x.date});const lim=iso(new Date(Date.now()-60*864e5));return Object.values(lm).filter(dt=>dt<lim).length})();
     const CS=S.cert||[],csR=c=>S.ord.some(o=>o.usc===c.id),csU=CS.filter(c=>!csR(c));
     const certs=CS.length?{sold:CS.filter(c=>c.date&&inP(c)).length,red:S.ord.filter(o=>o.usc&&inP(o)).length,circ:csU.length,sum:sum(csU,c=>+c.price||0)}:null;
@@ -2373,7 +2391,7 @@ const anGear=`<button type="button" class="hbtn agear" data-angear aria-label="�
 const anSh=()=>`<button class="ib mbtn" data-menu aria-label="Меню"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="xbtn" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>${anGear}<h3 class="hx">Аналитика</h3>`+anHtml(true);
 
 
-(()=>{let el=null;const upd=cx=>{const sv=el.querySelector('svg'),r=sv.getBoundingClientRect(),n=+el.dataset.n,c=el.dataset.c.split(','),mx=+el.dataset.mx,L=el.dataset.l.split('|');let i=Math.round(((cx-r.left)/r.width*320-10)/300*(n-1));i=Math.max(0,Math.min(n-1,i));if(c[i]===''||c[i]==null)return;const v=+c[i],x=n>1?i*300/(n-1)+10:160,y=92-70*v/mx,dot=sv.querySelector('.amdot'),tp=el.querySelector('.amtip');if(dot){dot.setAttribute('cx',x);dot.setAttribute('cy',y)}tp.style.left=Math.min(Math.max(x/320*100,17),83)+'%';tp.textContent=L[i]+' · '+rub(v)};
+(()=>{let el=null;const upd=cx=>{const sv=el.querySelector('svg'),r=sv.getBoundingClientRect(),w=sv.viewBox.baseVal.width,n=+el.dataset.n,c=el.dataset.c.split(','),mx=+el.dataset.mx,L=el.dataset.l.split('|');let i=Math.round(((cx-r.left)/r.width*w-10)/(w-20)*(n-1));i=Math.max(0,Math.min(n-1,i));if(c[i]===''||c[i]==null)return;const v=+c[i],x=n>1?i*(w-20)/(n-1)+10:w/2,y=92-70*v/mx,dot=sv.querySelector('.amdot'),tp=el.querySelector('.amtip');if(dot){dot.setAttribute('cx',x);dot.setAttribute('cy',y)}tp.style.left=Math.min(Math.max(x/w*100,17),83)+'%';tp.textContent=L[i]+' · '+rub(v)};
 document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.amch');if(c&&!c.dataset.pg){el=c;upd(e.clientX)}});
 document.addEventListener('pointermove',e=>{if(el)upd(e.clientX);else if(e.pointerType==='mouse'){el=e.target.closest?.('.anBoard .amch');if(el)upd(e.clientX);el=null}});
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.amch[data-pg]');if(!c)return;const sv=c.querySelector('svg'),r=sv.getBoundingClientRect(),n=+c.dataset.n,NP=+c.dataset.pg,cd=c.dataset.c.split(','),mx=+c.dataset.mx,L=c.dataset.l.split('|');const i=Math.floor((e.clientX-r.left)/r.width*NP*7);if(i<0||i>=n)return;if(cd[i]===''||cd[i]==null)return;const v=+cd[i],x=(i+.5)*320/7,y=92-70*v/mx,dot=sv.querySelector('.amdot'),tp=c.querySelector('.amtip'),pg=Math.floor(i/7);if(dot){dot.setAttribute('cx',x);dot.setAttribute('cy',y)}tp.style.left=(Math.min(Math.max(x,pg*320+54),pg*320+266)/(320*NP)*100)+'%';tp.textContent=L[i]+' · '+rub(v)});
